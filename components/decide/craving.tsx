@@ -56,18 +56,15 @@ export function withoutChip(c: Craving, id: string): Craving {
 }
 
 // S-008 in a sheet (Victor, 10 November 2026): the home screen shows a "Craving something?" tile and the field opens here,
-// so the page stays calm. The examples sit in the same frame as the field, and only while it's focused and empty.
+// so the page stays calm. No example prompts (Victor, 29 November 2026).
 export function CravingSheet({ text, setText, busy, onFind }: { text: string; setText: (s: string) => void; busy: boolean; onFind: (text: string) => void }) {
   const t = useTranslations();
-  const [focused, setFocused] = useState(true);
   const run = (value: string) => {
     const v = value.trim();
     if (!v || busy) return;
     setText(v);
     onFind(v);
   };
-  // Tapping an example mustn't blur the field first, or the examples would vanish under the finger.
-  const keep = (e: { preventDefault: () => void }) => e.preventDefault();
   return (
     <>
       <div className="sticky top-0 z-10 -mx-3.5 flex items-center justify-between gap-3 border-b border-ink-3 bg-surface px-3.5 py-2.5">
@@ -92,8 +89,6 @@ export function CravingSheet({ text, setText, busy, onFind }: { text: string; se
             value={text}
             maxLength={C.CRAVING_MAX_CHARS}
             onChange={(e) => setText(e.target.value)}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
             aria-label={t('home.craving.placeholder')}
             placeholder={t('home.craving.placeholder')}
             enterKeyHint="search"
@@ -112,27 +107,6 @@ export function CravingSheet({ text, setText, busy, onFind }: { text: string; se
             {t('craving.find')}
           </button>
         </form>
-        {focused && !text && (
-          <div className="sw-pop border-t-2 border-line px-3.5 pb-3.5 pt-3">
-            <p className="type-caption text-ink-2">{t('craving.try')}</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {t('craving.examples')
-                .split(' · ')
-                .map((e) => (
-                  <button
-                    key={e}
-                    type="button"
-                    onPointerDown={keep}
-                    onMouseDown={keep}
-                    onClick={() => run(e)}
-                    className="min-h-12 rounded-pill border-2 border-ink-3 bg-cream px-3.5 type-label"
-                  >
-                    {e}
-                  </button>
-                ))}
-            </div>
-          </div>
-        )}
       </div>
       {text.length >= C.CRAVING_COUNTER_FROM && (
         <p className="mt-1 text-right type-caption text-ink-2" aria-live="polite">

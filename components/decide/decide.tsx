@@ -24,7 +24,7 @@ type Result = { state: State; staff_preview?: boolean; plates: PlateView[] };
 type Filters = { meal_time: MealTime | null; plate_types: string[]; max_total_minutes: number | null; spice_max: number | null; vegetarian: boolean };
 type SheetProps = Omit<React.ComponentProps<typeof PriceSheet>, 'children' | 'className'>;
 // What one request may differ in from the screen's current state (a craving changes these before the state catches up).
-type Over = { filters?: Filters; budget?: number; people?: number; mode?: 'cook' | 'buy'; craving?: ActiveCraving | null; kitchen?: Kitchen };
+type Over = { filters?: Filters; budget?: number; people?: number; mode?: 'cook' | 'buy'; craving?: ActiveCraving | null; kitchen?: Kitchen; nothing?: boolean };
 const NO_FILTERS: Filters = { meal_time: null, plate_types: [], max_total_minutes: null, spice_max: null, vegetarian: false };
 const MEALS: MealTime[] = ['breakfast', 'lunch', 'dinner', 'late_night'];
 const PLATE_TYPES = ['soup_swallow', 'rice_plate', 'one_pot', 'pasta_noodles', 'yam_plantain_sauce', 'breakfast_pair', 'snack', 'single'] as const;
@@ -84,6 +84,9 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
   const houseSheet = useRef<HTMLDialogElement>(null);
   const [houseOpens, setHouseOpens] = useState(0);
   const kitchen = useKitchen();
+  // Victor, 29 November 2026: in cook mode, Pick for me waits for the house list or an "I have nothing at home".
+  const [nothingHome, setNothingHome] = useState(false);
+  const [lifted, setLifted] = useState(false);
   const cooking = mode === 'cook';
   const inKitchen = cooking && kitchen.cooked.length + kitchen.foodstuff.length + kitchen.basic.length > 0;
   // New answers scroll into view above the sticky buttons; instantly when the phone asks for reduced motion (doc 10).
@@ -164,7 +167,12 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
     const spin = size === 1 && tier !== 'reduced' && reelItems.length >= REEL_MIN;
     const started = Date.now();
     if (spin) setReel({ final: null });
-    const r = await post<Result>('/api/v1/suggestions', { ...scene(o), deck_size: size });
+    let r = await post<Result>('/api/v1/suggestions', { ...scene(o), deck_size: size });
+    // Nothing at home and the amount buys no full plate: pick anyway and say so, instead of an empty screen.
+    const bare = cooking && (o.nothing ?? nothingHome) && !houseNames(o.kitchen ?? kitchen, house).length;
+    const lift = bare && !!r && !r.plates.length;
+    if (lift) r = await post<Result>('/api/v1/suggestions', { ...scene(o), budget_ngn: C.BUDGET_MAX, deck_size: size });
+    setLifted(lift);
     if (spin) {
       const total = tier === 'lite' ? tokens.motion.duration['spin-lite'] : tokens.motion.duration.spin;
       await wait(Math.max(0, total - (Date.now() - started)));
@@ -373,6 +381,11 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
   });
   const on = activeFilters(filters);
   const listed = houseNames(kitchen, house);
+  const needHouse = cooking && !listed.length && !nothingHome;
+  const openHouse = () => {
+    setHouseOpens(houseOpens + 1);
+    houseSheet.current?.showModal();
+  };
   const have = [...kitchen.cooked.map((c) => c.id), ...kitchen.foodstuff, ...kitchen.basic];
   const onPlates = params.get('view') === 'plates' && (busy || !!reel || !!result || failed || !!cravingNote);
   const filtersButton = (
@@ -454,10 +467,7 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
             title={t('house.title')}
             hint={listed.length ? listed.join(', ') : t('home.house.hint')}
             on={!!listed.length}
-            onOpen={() => {
-              setHouseOpens(houseOpens + 1);
-              houseSheet.current?.showModal();
-            }}
+            onOpen={openHouse}
           />
         )}
         <Tile
@@ -486,6 +496,11 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
           onShow={() => {
             houseSheet.current?.close();
             void pick(C.DECK_SIZE);
+          }}
+          onNothing={() => {
+            setNothingHome(true);
+            houseSheet.current?.close();
+            void pick(1, { nothing: true });
           }}
         />
       </dialog>
@@ -546,6 +561,12 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
         {craving && (
           <CravingChips key={cravingRuns} active={craving} cooking={cooking} have={have} onRemove={removeChip} onMode={cravingMode} onAddHouse={addHouse} />
         )}
+        {result && !reel && cooking && nothingHome && !listed.length && (
+          <p className="type-caption text-ink-2">
+            {t('home.house.nothing.note')}
+            {lifted && ` ${t('home.house.nothing.lifted')}`}
+          </p>
+        )}
         {result && !reel && (
           <Results
             result={result}
@@ -574,19 +595,20 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
 
       {/* Bottom offset is the nav's real height (tabs, top padding, safe area), so nothing hides under it. */}
       <div className={`sticky bottom-[calc(4.125rem+max(env(safe-area-inset-bottom),0.5rem))] mt-auto bg-cream ${onPlates ? 'py-0.5' : 'pb-1 pt-3'}`}>
+        {!onPlates && needHouse && <p className="mb-2 text-center type-caption text-ink-2">{t('home.house.first')}</p>}
         {!onPlates && (
           <button
             type="button"
             disabled={busy}
-            onClick={() => pick(1)}
-            className="flex min-h-14 w-full items-center justify-center rounded-pill border-2 border-ink bg-palm shadow-button type-title-m disabled:opacity-60"
+            onClick={() => (needHouse ? openHouse() : pick(1))}
+            className={`flex min-h-14 w-full items-center justify-center rounded-pill border-2 type-title-m disabled:opacity-60 ${needHouse ? 'border-ink-3 bg-sunken text-ink-3' : 'border-ink bg-palm shadow-button'}`}
           >
             {t('home.cta.pick')}
           </button>
         )}
         {/* With 3 plates already on screen the link would offer what is shown, so it goes. */}
         {!(onPlates && (result?.plates.length ?? 0) > 1) && (
-          <button type="button" disabled={busy} onClick={() => pick(C.DECK_SIZE)} className="mx-auto block min-h-12 type-label underline underline-offset-4">
+          <button type="button" disabled={busy} onClick={() => (needHouse && !onPlates ? openHouse() : pick(C.DECK_SIZE))} className="mx-auto block min-h-12 type-label underline underline-offset-4">
             {t('home.cta.show3Instead')}
           </button>
         )}
@@ -850,7 +872,7 @@ function PlateCard({
         <h3 className="type-title-m">{p.title}</h3>
         {!picture && <SaveButton icon plateKey={p.plate_key} title={p.title} people={people} />}
       </div>
-      <p className="mt-2 type-price-l">{t('plate.price.range', { low: formatNaira(price.low_ngn), high: formatNaira(price.high_ngn) })}</p>
+      <p className="mt-2 type-price-m">{t('plate.price.range', { low: formatNaira(price.low_ngn), high: formatNaira(price.high_ngn) })}</p>
       <p className="type-caption text-ink-2">{t('plate.price.today')}</p>
       {price.pot ? (
         <p className="mt-1">
@@ -980,7 +1002,7 @@ const FOODSTUFF_SHOWN = 10;
 
 // S-024 What's in the house? Every tap saves at once, on this phone. Cooked food carries its day ("today", "from Sunday").
 // shortcut: no "Other soup or stew" search and no live preview yet; typed items aren't reported to admin (needs profiles).
-function HouseSheet({ options, kitchen, onShow }: { options: HouseOptions; kitchen: Kitchen; onShow: () => void }) {
+function HouseSheet({ options, kitchen, onShow, onNothing }: { options: HouseOptions; kitchen: Kitchen; onShow: () => void; onNothing: () => void }) {
   const t = useTranslations('house');
   const [allFood, setAllFood] = useState(false);
   // Basics collapse once some are chosen, decided when the sheet opens so it never folds away mid-tap.
@@ -1055,9 +1077,15 @@ function HouseSheet({ options, kitchen, onShow }: { options: HouseOptions; kitch
         <button type="button" onClick={onShow} className="min-h-14 rounded-pill border-2 border-ink bg-palm type-title-m">
           {t('cta')}
         </button>
-        <button type="button" onClick={() => saveKitchen(EMPTY_KITCHEN)} className="min-h-12 type-label underline">
-          {t('clear')}
-        </button>
+        {kitchen.cooked.length + kitchen.foodstuff.length + kitchen.basic.length + kitchen.custom.length ? (
+          <button type="button" onClick={() => saveKitchen(EMPTY_KITCHEN)} className="min-h-12 type-label underline">
+            {t('clear')}
+          </button>
+        ) : (
+          <button type="button" onClick={onNothing} className="min-h-12 rounded-pill border-2 border-ink bg-surface type-label">
+            {t('nothing')}
+          </button>
+        )}
       </div>
     </>
   );

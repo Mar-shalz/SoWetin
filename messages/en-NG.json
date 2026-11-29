@@ -29,6 +29,8 @@
     "house": {
       "empty": "What's in the house? Tap what you have.",
       "summary": "{items}",
+      "first": "Tell us what's in the house first, or tap “I have nothing at home”.",
+      "nothing": {"note": "These plates assume you have nothing at home, so the market list covers everything.", "lifted": "Your amount can't cover a full shop, so we went above it."},
       "hint": "Cook with what you have"
     },
     "craving": {
@@ -53,8 +55,6 @@
   },
   "craving": {
     "find": "Find",
-    "examples": "something peppery and light · swallow under 2k · I never chop since morning · breakfast for 4, no beans",
-    "try": "Try one:",
     "understood": "That's what I understood. Tap × on anything I got wrong.",
     "chip": {
       "remove": "Remove {chip}",
@@ -266,6 +266,7 @@
     "close": "Close"
   },
   "house": {
+    "nothing": "I have nothing at home",
     "title": "What's in the house?",
     "subtitle": "Tap what you have. I'll pick around it.",
     "group": {
@@ -541,7 +542,7 @@
       "dishes": "Kòkò alone, no dishes"
     },
     "entry": {
-      "title": "What's your chop personality?",
+      "title": "So wetin be your chop personality?",
       "body": "12 plates. Yum or nah. About a minute.",
       "cta": "Play"
     },

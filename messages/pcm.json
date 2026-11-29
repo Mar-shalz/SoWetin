@@ -29,6 +29,8 @@
     "house": {
       "empty": "Wetin dey house? Tap wetin you get.",
       "summary": "{items}",
+      "first": "First tell us wetin dey house, or tap “I no get anything for house”.",
+      "nothing": {"note": "These plates think say you no get anything for house, so the market list cover everything.", "lifted": "Your money no reach full market, so we pass am small."},
       "hint": "Cook with wetin you get"
     },
     "craving": {
@@ -53,8 +55,6 @@
   },
   "craving": {
     "find": "Find am",
-    "examples": "something wey get pepper and light · swallow wey no pass 2k · I never chop since morning · breakfast for 4, no beans",
-    "try": "Try one:",
     "understood": "Na wetin I understand be this. Tap × for anything wey I no get well.",
     "chip": {
       "remove": "Comot {chip}",
@@ -266,6 +266,7 @@
     "close": "Close"
   },
   "house": {
+    "nothing": "I no get anything for house",
     "title": "Wetin dey house?",
     "subtitle": "Tap wetin you get. I go pick around am.",
     "group": {
@@ -541,7 +542,7 @@
       "dishes": "Kòkò alone, no dishes"
     },
     "entry": {
-      "title": "Which kind chop person you be?",
+      "title": "So wetin be your chop personality?",
       "body": "12 plates. Yum or nah. E no pass one minute.",
       "cta": "Oya play"
     },
