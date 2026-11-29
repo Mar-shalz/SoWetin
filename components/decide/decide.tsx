@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { CravingChips, CravingSheet, chipsOf, clampBudget, clampPeople, withoutChip, type ActiveCraving, type CravingReply } from '@/components/decide/craving';
 import { PriceSheet } from '@/components/decide/price-sheet';
 import { SaveButton } from '@/components/plate/save-button';
@@ -381,7 +382,8 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
   });
   const on = activeFilters(filters);
   const listed = houseNames(kitchen, house);
-  const needHouse = cooking && !listed.length && !nothingHome;
+  // Pick for me stays inactive until the house list has something (Victor, 29 November 2026).
+  const needHouse = cooking && !listed.length;
   const openHouse = () => {
     setHouseOpens(houseOpens + 1);
     houseSheet.current?.showModal();
@@ -528,7 +530,7 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
 
       {onPlates && (
       <section ref={answer} aria-live="polite" className="sw-deal mt-2 grid scroll-mt-16 gap-3">
-        {reel && <Reel items={reelItems} final={reel.final} onSkip={() => skip.current?.()} />}
+        {reel && createPortal(<Reel items={reelItems} final={reel.final} onSkip={() => skip.current?.()} />, document.body)}
         {cravingNote === 'thinking' ? <p className="text-ink-2">{t('craving.thinking')}</p> : slow && <p className="text-ink-2">{t('reveal.slow')}</p>}
         {failed && <p className="text-scotch">{t('error.generic')}</p>}
         {cravingNote === 'offTopic' && (
@@ -1256,7 +1258,7 @@ function Reel({ items, final, onSkip }: { items: ReelItem[]; final: ReelItem[] |
       <span className={`flex h-24 items-center justify-center px-2 text-center type-title-m ${dim ? 'text-ink-2' : ''}`}>{it.name}</span>
     );
   return (
-    // Centred over the screen while it spins (Victor, 14 November 2026). Tap to skip.
+    // Centred over the screen while it spins (Victor, 14 November 2026). Portalled to body so no animated parent offsets it.
     <div aria-hidden onClick={onSkip} className="fixed inset-0 z-30 grid place-items-center bg-overlay p-3.5">
       <div className="sw-reel grid w-full max-w-app gap-2 rounded-xl border-2 border-ink bg-surface p-3.5 shadow-button">
         {Array.from({ length: cols }, (_, i) => (
