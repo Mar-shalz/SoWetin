@@ -21,7 +21,7 @@ import { formatNaira } from '@/lib/i18n/money';
 import type { PlateView } from '@/lib/plates/serve';
 
 type State = 'ok' | 'tight' | 'empty' | 'none_left' | 'buy_unavailable';
-type Result = { state: State; staff_preview?: boolean; plates: PlateView[] };
+type Result = { state: State; few?: boolean; staff_preview?: boolean; plates: PlateView[] };
 type Filters = { meal_time: MealTime | null; plate_types: string[]; max_total_minutes: number | null; spice_max: number | null; vegetarian: boolean };
 type SheetProps = Omit<React.ComponentProps<typeof PriceSheet>, 'children' | 'className'>;
 // What one request may differ in from the screen's current state (a craving changes these before the state catches up).
@@ -568,6 +568,9 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
             {t('home.house.nothing.note')}
             {lifted && ` ${t('home.house.nothing.lifted')}`}
           </p>
+        )}
+        {result && !reel && result.few && !lifted && (
+          <p className="type-caption text-amber">{t('deck.few', { budget: formatNaira(budget), people: peopleLabel })}</p>
         )}
         {result && !reel && (
           <Results

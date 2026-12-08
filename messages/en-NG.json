@@ -30,7 +30,10 @@
       "empty": "What's in the house? Tap what you have.",
       "summary": "{items}",
       "first": "Tell us what's in the house first, or tap “I have nothing at home”.",
-      "nothing": {"note": "These plates assume you have nothing at home, so the market list covers everything.", "lifted": "Your amount can't cover a full shop, so we went above it."},
+      "nothing": {
+        "note": "These plates assume you have nothing at home, so the market list covers everything.",
+        "lifted": "Your amount can't cover a full shop, so we went above it."
+      },
       "hint": "Cook with what you have"
     },
     "craving": {
@@ -144,7 +147,8 @@
     },
     "empty": "No dishes are ready to suggest yet. Dishes show up once they have amounts and market prices.",
     "buyLater": "Buying cooked food comes later. Switch to cook it and I'll find you a plate.",
-    "staffPreview": "Staff preview: this includes dishes that aren't published yet."
+    "staffPreview": "Staff preview: this includes dishes that aren't published yet.",
+    "few": "{budget} for {people} is tight at today's prices. Only a few plates fit. Add a little more for more choice."
   },
   "reveal": {
     "slow": "Taking a moment… your network is slow."

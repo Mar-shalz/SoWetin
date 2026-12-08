@@ -29,6 +29,9 @@ export async function POST(request: Request) {
   const ctx = contextFor(b, cat, request_id, excludeMains);
   const deck = suggest(cat.snap, ctx, costFn(cat, b.people, ctx.house, lagosToday()), C, b.deck_size);
   const plates = deck.plates.map((sp) => plateView(sp, cat, ctx));
+  // Budget is tight when fewer than a full deck of plates fit it, even if one plate does (Victor, 8 December 2026).
+  const cost = costFn(cat, b.people, ctx.house, lagosToday());
+  const few = !deck.tight && (b.deck_size < C.DECK_SIZE ? suggest(cat.snap, ctx, cost, C, C.DECK_SIZE).plates.length : plates.length) < C.DECK_SIZE;
   const state = plates.length ? (deck.tight ? 'tight' : 'ok') : excludeMains.length ? 'none_left' : 'empty';
-  return reply({ state, meal_time: ctx.mealTime, staff_preview: staff && plates.some((p) => p.slots.some((s) => s.component.draft)), plates });
+  return reply({ state, few, meal_time: ctx.mealTime, staff_preview: staff && plates.some((p) => p.slots.some((s) => s.component.draft)), plates });
 }

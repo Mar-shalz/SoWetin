@@ -30,7 +30,10 @@
       "empty": "Wetin dey house? Tap wetin you get.",
       "summary": "{items}",
       "first": "First tell us wetin dey house, or tap “I no get anything for house”.",
-      "nothing": {"note": "These plates think say you no get anything for house, so the market list cover everything.", "lifted": "Your money no reach full market, so we pass am small."},
+      "nothing": {
+        "note": "These plates think say you no get anything for house, so the market list cover everything.",
+        "lifted": "Your money no reach full market, so we pass am small."
+      },
       "hint": "Cook with wetin you get"
     },
     "craving": {
@@ -144,7 +147,8 @@
     },
     "empty": "No food ready to suggest yet. Food go show once e get measure and market price.",
     "buyLater": "To buy cooked food go come later. Change am to cook am, make I find plate for you.",
-    "staffPreview": "Staff preview: some food here never publish."
+    "staffPreview": "Staff preview: some food here never publish.",
+    "few": "{budget} for {people} dey tight for today price. Na only small plates fit am. Add small money make you see more."
   },
   "reveal": {
     "slow": "E dey take small time… your network dey slow."
