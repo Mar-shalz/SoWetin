@@ -39,7 +39,8 @@
     "craving": {
       "placeholder": "You dey crave something? Type am…",
       "cta": "You dey crave something?",
-      "hint": "Talk am your way"
+      "hint": "Talk am your way",
+      "button": "Wetin you crave?"
     },
     "cta": {
       "pick": "Pick am for me",
@@ -79,7 +80,14 @@
     "sheet": {
       "title": "Wetin you dey crave?"
     },
-    "clear": "Comot the craving"
+    "clear": "Comot the craving",
+    "outside": {
+      "looking": "E never dey our menu. We dey find how to cook am…",
+      "badge": "E never dey our menu",
+      "note": "Na AI write this recipe. Our cooks never check am, and price no dey because we never get market price for am.",
+      "allergy": "If any food dey worry your body, check every ingredient by yourself before you cook.",
+      "ingredients": "Wetin you go need"
+    }
   },
   "plate": {
     "price": {

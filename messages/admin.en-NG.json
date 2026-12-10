@@ -17,7 +17,7 @@
   },
   "signIn": {
     "title": "Sign in to the admin",
-    "intro": "Staff only. Sign in with your email and password, then the code from your authenticator app.",
+    "intro": "Staff only. Type your email and the 6-digit code from your authenticator app.",
     "email": "Email",
     "password": "Password",
     "submit": "Sign in",
@@ -26,7 +26,15 @@
     "wrong": "That email and password don't match. Try again.",
     "wait": "Too many tries. Wait a minute, then try again.",
     "captcha": "Sign-in is blocked by the bot check (captcha) in Supabase. Turn it off there for now, or add the Turnstile key to the app.",
-    "forgot": "Forgot your password?"
+    "code": "Authenticator code",
+    "codeWrong": "That email and code don't match. Check the code in your authenticator app and try again.",
+    "locked": "Too many wrong codes. Wait {minutes} minutes, then try again.",
+    "noAuthenticator": "This account has no authenticator set up yet. Ask an admin to help you set one up.",
+    "staffUseCode": "Staff sign in with their authenticator code, not a password.",
+    "marketTitle": "Market team sign-in",
+    "marketIntro": "For market agents. Sign in with your email and password.",
+    "marketLink": "Market team? Sign in with password",
+    "staffLink": "Staff? Sign in with authenticator code"
   },
   "mfa": {
     "title": "Enter your authenticator code",
@@ -492,22 +500,5 @@
       "approved": "Approved",
       "rejected": "Rejected"
     }
-  },
-  "reset": {
-    "forgotTitle": "Reset your password",
-    "forgotIntro": "Type your email. If it has an account, we'll send a link to set a new password.",
-    "expired": "That link has expired or was already used. Send a new one.",
-    "send": "Send reset link",
-    "sending": "Sending…",
-    "sent": "If that email has an account, the link is on its way. Check your inbox and spam.",
-    "back": "Back to sign in",
-    "newTitle": "Set a new password",
-    "newIntro": "For {email}. At least 10 characters.",
-    "password": "New password",
-    "again": "Type it again",
-    "save": "Save password",
-    "saving": "Saving…",
-    "mismatch": "The two passwords don't match.",
-    "same": "That's your old password. Pick a new one."
   }
 }

@@ -145,6 +145,9 @@ export const APP_CONFIG = {
   // Feature flags (doc 06, section 7)
   AI_RERANK_ENABLED: false,
   CHEF_ENABLED: true,
+  // Admin sign-in by email and authenticator code: this many wrong codes inside the window locks that email (P).
+  SIGN_IN_MAX_FAILS: 5,
+  SIGN_IN_LOCK_MINUTES: 15,
   CRAVING_AI_ENABLED: true,
   ORDER_HANDOFF_ENABLED: true,
   TASTE_GAME_ENABLED: true,

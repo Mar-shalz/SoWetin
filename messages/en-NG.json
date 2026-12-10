@@ -39,7 +39,8 @@
     "craving": {
       "placeholder": "Craving something? Type am…",
       "cta": "Craving something?",
-      "hint": "Say it your way"
+      "hint": "Say it your way",
+      "button": "Craving?"
     },
     "cta": {
       "pick": "Pick for me",
@@ -79,7 +80,14 @@
     "sheet": {
       "title": "What are you craving?"
     },
-    "clear": "Clear the craving"
+    "clear": "Clear the craving",
+    "outside": {
+      "looking": "Not on our menu yet. Finding how to make it…",
+      "badge": "Not on our menu yet",
+      "note": "AI wrote this recipe. Our cooks haven't checked it, and there's no price because we don't have market prices for it yet.",
+      "allergy": "If you have a food allergy, check every ingredient yourself before you cook.",
+      "ingredients": "What you need"
+    }
   },
   "plate": {
     "price": {

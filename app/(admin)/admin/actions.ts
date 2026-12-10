@@ -13,15 +13,14 @@ import { dishPicture } from '@/lib/ai/picture';
 import { methodFromDraft, t3Draft, T3_PROMPT_VERSION, type T3Dish } from '@/lib/ai/t3';
 import { APP_CONFIG as C } from '@/lib/config/app.config';
 import { db, type Db } from '@/lib/db/server';
-import { siteUrl } from '@/lib/db/env';
+import { serviceDb } from '@/lib/db/service';
 
 // Admin server actions. Every input is checked with Zod. Dish actions start with requireStaff, and the database
 // checks the role and second factor again; the sign-in steps only ever touch the caller's own session.
 
 export type SignInState = { error?: string };
 
-// shortcut: email and password while Victor tests (9 November 2026, D-33). Doc 13 wants emailed codes, so switch back
-// before other staff join. The authenticator step after this is unchanged, and the database still demands it.
+// Market team: email and password.
 export async function signIn(_: SignInState, form: FormData): Promise<SignInState> {
   const supabase = await db();
   if (!supabase) return { error: t('signIn.notConfigured') };
@@ -45,13 +44,16 @@ export async function signIn(_: SignInState, form: FormData): Promise<SignInStat
     // Only a credentials refusal reads as a wrong password; a captcha or rate limit says what really happened.
     return { error: error.status === 429 ? t('signIn.wait') : error.code === 'captcha_failed' ? t('signIn.captcha') : t('signIn.wrong') };
   }
-  // A market agent who isn't staff goes straight to the price form, with no authenticator step.
+  // Password sign-in is for the market team only (Victor, 10 December 2026). Staff use email and authenticator code.
   const [{ data: staff }, { data: agent }] = await Promise.all([
     supabase.from('user_roles').select('role').maybeSingle(),
     supabase.from('market_agents').select('active').maybeSingle(),
   ]);
   if (!staff && agent?.active) redirect('/admin/market');
-  redirect('/admin/mfa');
+  // Until the service role key is in Vercel, code-only sign-in can't run, so staff keep password plus code.
+  if (staff && !serviceDb()) redirect('/admin/mfa');
+  await supabase.auth.signOut();
+  return { error: staff ? t('signIn.staffUseCode') : t('signIn.wrong') };
 }
 
 export type MfaState = { factorId?: string; qr?: string; secret?: string; error?: string };
@@ -330,30 +332,42 @@ export async function uploadPicture(_: Msg, form: FormData): Promise<Msg> {
   return { ok: t('review.pictureSaved') };
 }
 
-// Forgot password: Supabase emails a link that lands on /admin/auth/confirm, then /admin/reset sets a new password.
-// The reply never says whether the email has an account.
-export async function sendReset(_: Msg, form: FormData): Promise<Msg> {
+// Staff: email and the authenticator code, nothing else (Victor, 10 December 2026). The server opens a session for the
+// email with the service role key (no email is sent), then the code must lift it to the second factor; a wrong code
+// signs it straight out. Wrong codes lock the email for a while, since the code is the only secret.
+export async function codeSignIn(_: SignInState, form: FormData): Promise<SignInState> {
   const supabase = await db();
-  if (!supabase) return { error: t('signIn.notConfigured') };
+  const service = serviceDb();
+  if (!supabase || !service) return { error: t('signIn.notConfigured') };
   const email = z.email().max(254).safeParse(String(form.get('email') ?? '').trim().toLowerCase());
-  if (!email.success) return { error: t('errors.invalid', { field: t('signIn.email') }) };
-  const { error } = await supabase.auth.resetPasswordForEmail(email.data, { redirectTo: `${siteUrl()}/admin/auth/confirm` });
-  if (error) console.error('sendReset', error.status, error.code);
-  if (error?.status === 429) return { error: t('signIn.wait') };
-  return { ok: t('reset.sent') };
-}
+  const code = String(form.get('code') ?? '').replace(/\s/g, '');
+  if (!email.success || !/^\d{6}$/.test(code)) return { error: t('signIn.codeWrong') };
+  const since = new Date(Date.now() - C.SIGN_IN_LOCK_MINUTES * 60_000).toISOString();
+  const { count } = await service.from('sign_in_failures').select('id', { count: 'exact', head: true }).eq('email', email.data).gte('at', since);
+  if ((count ?? 0) >= C.SIGN_IN_MAX_FAILS) return { error: t('signIn.locked', { minutes: C.SIGN_IN_LOCK_MINUTES }) };
+  const fail = async () => {
+    await supabase.auth.signOut();
+    await service.from('sign_in_failures').insert({ email: email.data });
+    return { error: t('signIn.codeWrong') };
+  };
 
-export async function setPassword(_: Msg, form: FormData): Promise<Msg> {
-  const supabase = await db();
-  const user = supabase && (await supabase.auth.getUser()).data.user;
-  if (!supabase || !user) return { error: t('reset.expired') };
-  const password = z.string().min(10).max(200).safeParse(String(form.get('password') ?? ''));
-  if (!password.success) return { error: t('team.passwordShort') };
-  if (form.get('password') !== form.get('again')) return { error: t('reset.mismatch') };
-  const { error } = await supabase.auth.updateUser({ password: password.data });
-  if (error) {
-    console.error('setPassword', error.status, error.code);
-    return { error: error.code === 'same_password' ? t('reset.same') : t('errors.save') };
+  // Not staff reads the same as a wrong code, so the form never tells anyone which emails have accounts.
+  const { data: staffId } = await service.rpc('staff_id_by_email', { p_email: email.data });
+  if (!staffId) return fail();
+  const { data: link, error: e1 } = await service.auth.admin.generateLink({ type: 'magiclink', email: email.data });
+  if (e1 || link.user?.id !== staffId) return fail();
+  const { error: e2 } = await supabase.auth.verifyOtp({ type: 'magiclink', token_hash: link.properties.hashed_token });
+  if (e2) {
+    console.error('codeSignIn', e2.status, e2.code);
+    return fail();
   }
-  redirect('/admin/mfa');
+  const { data: factors } = await supabase.auth.mfa.listFactors();
+  const totp = factors?.totp.find((f) => f.status === 'verified');
+  if (!totp) {
+    await supabase.auth.signOut();
+    return { error: t('signIn.noAuthenticator') };
+  }
+  const { error: e3 } = await supabase.auth.mfa.challengeAndVerify({ factorId: totp.id, code });
+  if (e3) return fail();
+  redirect('/admin');
 }
