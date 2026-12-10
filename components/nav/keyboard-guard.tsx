@@ -30,7 +30,13 @@ export function KeyboardGuard() {
     // While a dialog is open, the status bar takes the scrim colour too (Victor, 10 December 2026).
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     const cream = meta?.content;
-    const tint = () => meta && cream && (meta.content = document.querySelector('dialog[open]') ? SCRIM : cream);
+    // Browsers that ignore theme-color paint the status bar from the page background, so that darkens too.
+    const tint = () => {
+      const open = !!document.querySelector('dialog[open]');
+      if (meta && cream) meta.content = open ? SCRIM : cream;
+      root.style.backgroundColor = open ? SCRIM : '';
+      document.body.style.backgroundColor = open ? SCRIM : '';
+    };
     const watch = new MutationObserver(tint);
     watch.observe(document.body, { subtree: true, attributeFilter: ['open'] });
     window.addEventListener('resize', update);

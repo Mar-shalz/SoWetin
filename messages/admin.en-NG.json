@@ -25,7 +25,8 @@
     "notConfigured": "Sign-in isn't set up on this copy of the app.",
     "wrong": "That email and password don't match. Try again.",
     "wait": "Too many tries. Wait a minute, then try again.",
-    "captcha": "Sign-in is blocked by the bot check (captcha) in Supabase. Turn it off there for now, or add the Turnstile key to the app."
+    "captcha": "Sign-in is blocked by the bot check (captcha) in Supabase. Turn it off there for now, or add the Turnstile key to the app.",
+    "forgot": "Forgot your password?"
   },
   "mfa": {
     "title": "Enter your authenticator code",
@@ -491,5 +492,22 @@
       "approved": "Approved",
       "rejected": "Rejected"
     }
+  },
+  "reset": {
+    "forgotTitle": "Reset your password",
+    "forgotIntro": "Type your email. If it has an account, we'll send a link to set a new password.",
+    "expired": "That link has expired or was already used. Send a new one.",
+    "send": "Send reset link",
+    "sending": "Sending…",
+    "sent": "If that email has an account, the link is on its way. Check your inbox and spam.",
+    "back": "Back to sign in",
+    "newTitle": "Set a new password",
+    "newIntro": "For {email}. At least 10 characters.",
+    "password": "New password",
+    "again": "Type it again",
+    "save": "Save password",
+    "saving": "Saving…",
+    "mismatch": "The two passwords don't match.",
+    "same": "That's your old password. Pick a new one."
   }
 }

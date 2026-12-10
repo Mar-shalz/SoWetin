@@ -351,7 +351,8 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
       const a = answers[part as keyof typeof answers];
       return (
         <span key={i} className="inline-flex items-center">
-          <span className="relative inline-flex min-h-12 items-center gap-0.5 rounded-pill border-2 border-ink bg-palm-100 px-2.5 shadow-button focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus">
+          <span className="sw-ring relative inline-flex rounded-pill p-0.5 shadow-button focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus" style={{ ['--sw-ring-delay' as string]: `${-i * 700}ms` }}>
+          <span className="relative inline-flex min-h-11 items-center gap-0.5 rounded-pill bg-palm-100 px-2.5">
             {/* Keyed by the value, so a new answer pops in (M-03). */}
             <span key={a.value} className="sw-pop">
               {a.label}
@@ -373,6 +374,7 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
                 </option>
               ))}
             </select>
+          </span>
           </span>
         </span>
       );
@@ -437,10 +439,6 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
           </span>
           <div className="flex items-center gap-2">
             {filtersButton}
-            <span className="inline-flex min-h-12 items-center gap-1 rounded-pill border-2 border-ink bg-surface px-3 type-label">
-              {t('areas.lagos')}
-              <CaretIcon size={16} />
-            </span>
           </div>
         </header>
       )}
@@ -449,23 +447,22 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
 
       {!onPlates && (
         <>
-      <section className="mt-3 flex flex-col rounded-xl border-2 border-ink bg-surface px-3.5 pb-3.5 pt-2.5 shadow-button">
+      <section className="mt-2 flex flex-col rounded-xl border-2 border-ink bg-surface px-3.5 py-2.5 shadow-button">
         {greeting}
-        <hr className="my-3 border-line" />
+        <hr className="my-2 border-line" />
         {/* The amount and people pills sit in one no-wrap group, so they always share a line. */}
         <p className="flex flex-wrap items-center gap-x-1.5 gap-y-2 type-title-m">
           {nodes[0]}
           <span className="inline-flex items-center gap-x-1.5 whitespace-nowrap">{nodes.slice(1, 4)}</span>
           {nodes.slice(4)}
         </p>
-        <p className="mt-2 type-caption text-ink-2">{t('home.sentence.hint')}</p>
       </section>
 
       {/* Two optional ways in, side by side: what's at home, and a craving in your own words. */}
       <div className="mt-3.5 grid grid-cols-2 gap-3">
         {cooking && (
           <Tile
-            icon={<HouseIcon size={20} />}
+            icon={<HouseIcon size={15} />}
             title={t('house.title')}
             hint={listed.length ? listed.join(', ') : t('home.house.hint')}
             on={!!listed.length}
@@ -473,7 +470,7 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
           />
         )}
         <Tile
-          icon={<SparkleIcon size={20} />}
+          icon={<SparkleIcon size={15} />}
           title={t('home.craving.cta')}
           hint={craving ? `“${cravingText}”` : t('home.craving.hint')}
           on={!!craving}
@@ -488,7 +485,7 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
       <dialog
         ref={houseSheet}
         aria-labelledby="house-title"
-        className="mx-auto mb-0 mt-auto max-h-[85dvh] w-full max-w-app rounded-t-xl border-2 border-ink bg-surface px-3.5 pb-3.5 pt-0 text-ink overscroll-contain backdrop:bg-overlay"
+        className="mx-auto mb-0 mt-auto max-h-[85dvh] w-full max-w-app rounded-t-xl border-2 border-ink bg-surface px-3.5 pb-[calc(0.875rem+var(--kbo,0px))] pt-0 text-ink overscroll-contain backdrop:bg-overlay"
       >
         {/* Keyed per opening, so the sheet's first-look choices (basics folded or not) are made fresh each time. */}
         <HouseSheet
@@ -513,7 +510,7 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
           setCravingOpen(false);
           if (!cravingText.trim()) clearCraving();
         }}
-        className="mx-auto mb-0 mt-auto max-h-[85dvh] w-full max-w-app rounded-t-xl border-2 border-ink bg-surface px-3.5 pb-3.5 pt-0 text-ink overscroll-contain backdrop:bg-overlay"
+        className="mx-auto mb-0 mt-auto max-h-[85dvh] w-full max-w-app rounded-t-xl border-2 border-ink bg-surface px-3.5 pb-[calc(0.875rem+var(--kbo,0px))] pt-0 text-ink overscroll-contain backdrop:bg-overlay"
       >
         {cravingOpen && (
           <CravingSheet
@@ -599,7 +596,7 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
       {!onPlates && promo && <div className="mt-3.5">{promo}</div>}
 
       {/* Bottom offset is the nav's real height (tabs, top padding, safe area), so nothing hides under it. */}
-      <div className={`sticky bottom-[calc(4.125rem+max(env(safe-area-inset-bottom),0.5rem))] -mx-3.5 mt-auto bg-cream px-3.5 shadow-sheet ${onPlates ? 'py-0.5' : 'pb-1 pt-3'}`}>
+      <div className={`sticky bottom-[calc(4.125rem+max(env(safe-area-inset-bottom),0.5rem))] -mx-3.5 mt-auto bg-cream px-3.5 shadow-sheet ${onPlates ? 'py-0.5' : 'pb-4 pt-3'}`}>
         {!onPlates && needHouse && <p className="mb-2 text-center type-caption text-ink-2">{t('home.house.first')}</p>}
         {!onPlates && (
           <button
@@ -645,7 +642,7 @@ function FiltersSheet({ dialog, filters, onApply }: { dialog: React.RefObject<HT
       ref={dialog}
       aria-labelledby="filters-title"
       onClose={() => setDraft(filters)}
-      className="mx-auto mb-0 mt-auto max-h-[85dvh] w-full max-w-app rounded-t-xl border-2 border-ink bg-surface px-3.5 pb-3.5 pt-0 text-ink overscroll-contain backdrop:bg-overlay"
+      className="mx-auto mb-0 mt-auto max-h-[85dvh] w-full max-w-app rounded-t-xl border-2 border-ink bg-surface px-3.5 pb-[calc(0.875rem+var(--kbo,0px))] pt-0 text-ink overscroll-contain backdrop:bg-overlay"
     >
       <div className="sticky top-0 z-10 -mx-3.5 flex items-center justify-between gap-3 border-b border-ink-3 bg-surface px-3.5 py-2.5">
         <h2 id="filters-title" className="type-title-l">
@@ -1232,11 +1229,13 @@ function Tile({
       <button
         type="button"
         onClick={onOpen}
-        className={`flex h-full min-h-28 w-full flex-col items-start gap-2 rounded-lg border-2 border-ink p-3 text-left shadow-button ${on ? 'bg-palm-100' : 'bg-surface'}`}
+        className={`flex h-full w-full flex-col items-start gap-1.5 rounded-lg border-2 border-ink p-2.5 text-left shadow-button ${on ? 'bg-palm-100' : 'bg-surface'}`}
       >
-        <span className="grid size-9 place-items-center rounded-pill border-2 border-ink bg-egusi">{icon}</span>
-        <span className="type-label">{title}</span>
-        <span className="line-clamp-2 type-caption text-ink-2">{hint}</span>
+        <span className="grid size-7 place-items-center rounded-pill border-2 border-ink bg-egusi">{icon}</span>
+        <span>
+          <span className="block type-label">{title}</span>
+          <span className="line-clamp-2 type-caption text-ink-2">{hint}</span>
+        </span>
       </button>
       {onClear && (
         <button type="button" onClick={onClear} aria-label={clearLabel} className="absolute right-1 top-1 grid size-12 place-items-center rounded-pill">

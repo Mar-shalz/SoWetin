@@ -13,6 +13,7 @@ import { dishPicture } from '@/lib/ai/picture';
 import { methodFromDraft, t3Draft, T3_PROMPT_VERSION, type T3Dish } from '@/lib/ai/t3';
 import { APP_CONFIG as C } from '@/lib/config/app.config';
 import { db, type Db } from '@/lib/db/server';
+import { siteUrl } from '@/lib/db/env';
 
 // Admin server actions. Every input is checked with Zod. Dish actions start with requireStaff, and the database
 // checks the role and second factor again; the sign-in steps only ever touch the caller's own session.
@@ -327,4 +328,32 @@ export async function uploadPicture(_: Msg, form: FormData): Promise<Msg> {
   if (error) return failed(error);
   revalidatePath(`/admin/dishes/${id.data}`);
   return { ok: t('review.pictureSaved') };
+}
+
+// Forgot password: Supabase emails a link that lands on /admin/auth/confirm, then /admin/reset sets a new password.
+// The reply never says whether the email has an account.
+export async function sendReset(_: Msg, form: FormData): Promise<Msg> {
+  const supabase = await db();
+  if (!supabase) return { error: t('signIn.notConfigured') };
+  const email = z.email().max(254).safeParse(String(form.get('email') ?? '').trim().toLowerCase());
+  if (!email.success) return { error: t('errors.invalid', { field: t('signIn.email') }) };
+  const { error } = await supabase.auth.resetPasswordForEmail(email.data, { redirectTo: `${siteUrl()}/admin/auth/confirm` });
+  if (error) console.error('sendReset', error.status, error.code);
+  if (error?.status === 429) return { error: t('signIn.wait') };
+  return { ok: t('reset.sent') };
+}
+
+export async function setPassword(_: Msg, form: FormData): Promise<Msg> {
+  const supabase = await db();
+  const user = supabase && (await supabase.auth.getUser()).data.user;
+  if (!supabase || !user) return { error: t('reset.expired') };
+  const password = z.string().min(10).max(200).safeParse(String(form.get('password') ?? ''));
+  if (!password.success) return { error: t('team.passwordShort') };
+  if (form.get('password') !== form.get('again')) return { error: t('reset.mismatch') };
+  const { error } = await supabase.auth.updateUser({ password: password.data });
+  if (error) {
+    console.error('setPassword', error.status, error.code);
+    return { error: error.code === 'same_password' ? t('reset.same') : t('errors.save') };
+  }
+  redirect('/admin/mfa');
 }

@@ -28,7 +28,9 @@ export async function POST(request: Request) {
   const comps = [...cat.snap.components.values()];
   const names = (id: string, name: string) => {
     const d = cat.display.get(id);
-    return [name, d?.localName ?? '', ...(d?.aliases ?? [])].filter(Boolean);
+    // "Shawarma (home-style)" is also found as "shawarma": the bracket only tells dishes apart.
+    const bare = name.replace(/\s*\([^)]*\)/g, '').trim();
+    return [name, bare, d?.localName ?? '', ...(d?.aliases ?? [])].filter(Boolean);
   };
   const vocab: Vocab = {
     tags: [...new Set(comps.flatMap((c) => c.tags))].sort(),

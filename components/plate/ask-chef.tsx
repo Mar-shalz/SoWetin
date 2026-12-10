@@ -79,7 +79,7 @@ export function AskChef({ dishes, people, en }: { dishes: { id: string; name: st
       <dialog
         ref={dialog}
         aria-labelledby={`chef-${component}`}
-        className="mx-auto mb-[var(--kbo,0px)] mt-auto max-h-[calc(85dvh-var(--kbo,0px))] w-full max-w-app overflow-hidden rounded-t-xl border-2 border-ink bg-surface p-0 text-ink backdrop:bg-overlay"
+        className="mx-auto mb-0 mt-auto max-h-[85dvh] w-full max-w-app overflow-hidden rounded-t-xl border-2 border-ink bg-surface px-0 pb-[var(--kbo,0px)] pt-0 text-ink backdrop:bg-overlay"
       >
         {/* Header stays put; only the body scrolls, so the field starts below the header and only slides under it on scroll. */}
         <div className="flex max-h-[calc(85dvh-var(--kbo,0px))] flex-col">
