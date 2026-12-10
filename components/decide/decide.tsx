@@ -353,7 +353,7 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
       return (
         <span key={i} className="inline-flex items-center">
           <span className="sw-ring relative inline-flex rounded-pill p-[3px] shadow-button focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus" style={{ ['--sw-ring-delay' as string]: `${-i * 700}ms` }}>
-          <span className="relative inline-flex min-h-[42px] items-center gap-0.5 rounded-pill bg-palm-100 px-2.5">
+          <span className="relative inline-flex min-h-[42px] items-center gap-0.5 rounded-pill bg-palm-100 px-2">
             {/* Keyed by the value, so a new answer pops in (M-03). */}
             <span key={a.value} className="sw-pop">
               {a.label}
@@ -452,7 +452,7 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
         {greeting}
         <hr className="my-2 border-line" />
         {/* The amount and people pills sit in one no-wrap group, so they always share a line. */}
-        <p className="flex flex-wrap items-center gap-x-1.5 gap-y-3.5 type-title-m">
+        <p className="flex flex-wrap items-center gap-x-1 gap-y-3.5 type-title-m">
           {nodes[0]}
           <span className="inline-flex items-center gap-x-1.5 whitespace-nowrap">{nodes.slice(1, 4)}</span>
           {nodes.slice(4)}
