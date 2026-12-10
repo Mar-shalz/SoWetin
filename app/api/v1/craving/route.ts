@@ -40,6 +40,7 @@ export async function POST(request: Request) {
     ingredients: [...cat.house.foodstuff, ...cat.house.basic].map((h) => ({ id: h.id, names: [h.name] })),
   };
   const ai = C.CRAVING_AI_ENABLED ? publicAi(request.headers) : null;
+  if (!ai) console.error('craving no ai', request.headers.get('x-vercel-ip-country'));
   const { craving, source } = await parseCraving(text, vocab, scene, ai, house);
 
   // Names for the chips, from the catalogue only.

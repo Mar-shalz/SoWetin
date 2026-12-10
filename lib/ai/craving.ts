@@ -185,7 +185,11 @@ export async function parseCraving(
     fetchFn,
   );
   const parsed = r.ok ? schema.safeParse(r.json) : null;
-  if (!parsed?.success) return { craving: pre, source: 'prepass' };
+  if (!parsed?.success) {
+    // Why the AI reading was dropped (no message text): a timeout, quota, or a reply outside the schema.
+    console.error('craving fallback', r.ok ? `schema ${parsed?.error.issues.slice(0, 3).map((i) => i.path.join('.')).join(' ')}` : r.reason, `${r.latencyMs}ms`);
+    return { craving: pre, source: 'prepass' };
+  }
   const c = fromAi(parsed.data);
   // The code's reading of money and people wins over the model's (doc 03, 7.1).
   const include = [...new Set([...pre.include_components.filter((id) => !c.have_cooked.includes(id)), ...c.include_components])];
