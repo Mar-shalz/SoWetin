@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { geminiJson, geminiSchema, type GeminiCall } from './gemini';
+import { geminiSchema, type GeminiCall } from './gemini';
+import { publicJson } from './public';
 
 // T1 craving parse (doc 03, section 7.1): a code pre-pass that always runs, then the AI refines it.
 // The AI can only name tags, dishes and plate types from the lists given (enums), and Zod checks the answer again.
@@ -178,7 +179,7 @@ export async function parseCraving(
   const schema = aiCravingSchema(v);
   const now = `Now: budget ${scene.budget_ngn ?? 'not set'} naira, ${scene.people ?? 1} people, mode ${scene.mode ?? 'cook'}, meal time ${scene.meal_time ?? 'now'}.`;
   const code = `Code already read: ${JSON.stringify({ budget_ngn: pre.budget_ngn, people: pre.people, include_components: pre.include_components, exclude_components: pre.exclude_components })}`;
-  const r = await geminiJson(
+  const r = await publicJson(
     {
       ...ai,
       system: cravingPrompt(v),

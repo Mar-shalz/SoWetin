@@ -6,7 +6,7 @@ import { CloseButton } from '@/components/ui/close-button';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CravingChips, CravingSheet, chipsOf, clampBudget, clampPeople, withoutChip, type ActiveCraving, type CravingReply } from '@/components/decide/craving';
 import { PriceSheet } from '@/components/decide/price-sheet';
@@ -27,7 +27,15 @@ type Result = { state: State; few?: boolean; staff_preview?: boolean; plates: Pl
 type Filters = { meal_time: MealTime | null; plate_types: string[]; max_total_minutes: number | null; spice_max: number | null; vegetarian: boolean };
 type SheetProps = Omit<React.ComponentProps<typeof PriceSheet>, 'children' | 'className'>;
 // What one request may differ in from the screen's current state (a craving changes these before the state catches up).
-type Over = { filters?: Filters; budget?: number; people?: number; mode?: 'cook' | 'buy'; craving?: ActiveCraving | null; kitchen?: Kitchen; nothing?: boolean };
+type Over = {
+  filters?: Filters;
+  budget?: number;
+  people?: number;
+  mode?: 'cook' | 'buy';
+  craving?: ActiveCraving | null;
+  kitchen?: Kitchen;
+  nothing?: boolean;
+};
 const NO_FILTERS: Filters = { meal_time: null, plate_types: [], max_total_minutes: null, spice_max: null, vegetarian: false };
 const MEALS: MealTime[] = ['breakfast', 'lunch', 'dinner', 'late_night'];
 const PLATE_TYPES = ['soup_swallow', 'rice_plate', 'one_pot', 'pasta_noodles', 'yam_plantain_sauce', 'breakfast_pair', 'snack', 'single'] as const;
@@ -45,8 +53,23 @@ const activeFilters = (f: Filters) => [f.meal_time, f.plate_types.length, f.max_
 // S-001 Decide: the top bar with Filters (S-007), the one-sentence answers, the craving field (S-008), Pick for me or
 // three plates (S-003), a Swap per dish (BR-37), and the price receipt (S-023).
 // shortcut: native pickers and <dialog> sheets; the motion of doc 10 (Kòkò thinking, M-19) comes with the M2 polish.
-export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: ReactNode; house: HouseOptions; promo?: ReactNode; reelItems?: ReelItem[] }) {
+export function Decide({
+  greeting,
+  house: catalogueHouse,
+  promo,
+  reelItems = [],
+}: {
+  greeting: ReactNode;
+  house: HouseOptions;
+  promo?: ReactNode;
+  reelItems?: ReelItem[];
+}) {
   const t = useTranslations();
+  // Everyday names for a few house items, from copy (Victor, 10 December 2026: "Ordinary rice", not "Local rice (parboiled)").
+  const house = useMemo(() => {
+    const name = (i: { id: string; name: string }) => (t.has(`house.names.${i.id}`) ? { ...i, name: t(`house.names.${i.id}`) } : i);
+    return { ...catalogueHouse, foodstuff: catalogueHouse.foodstuff.map(name) };
+  }, [catalogueHouse, t]);
   const [budget, setBudget] = useState<number>(C.FIRST_VISIT_DEFAULT_BUDGET);
   const [people, setPeople] = useState<number>(C.PEOPLE_DEFAULT);
   const [mode, setMode] = useState<'cook' | 'buy'>('cook');
@@ -112,10 +135,21 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
       meal_time: c?.meal_time ?? meal_time,
       // The craving's time, spice and vegetarian go with the request only; the Filters sheet stays as the person set it.
       filters: c
-        ? { ...rest, max_total_minutes: c.max_total_minutes ?? rest.max_total_minutes, spice_max: c.spice_max ?? rest.spice_max, vegetarian: rest.vegetarian || c.vegetarian }
+        ? {
+            ...rest,
+            max_total_minutes: c.max_total_minutes ?? rest.max_total_minutes,
+            spice_max: c.spice_max ?? rest.spice_max,
+            vegetarian: rest.vegetarian || c.vegetarian,
+          }
         : rest,
       craving: named
-        ? { boost_tags: c.boost_tags, avoid_tags: c.avoid_tags, plate_types: c.plate_types, include_components: c.include_components, exclude_components: c.exclude_components }
+        ? {
+            boost_tags: c.boost_tags,
+            avoid_tags: c.avoid_tags,
+            plate_types: c.plate_types,
+            include_components: c.include_components,
+            exclude_components: c.exclude_components,
+          }
         : null,
       house: kitchenForApi(o.kitchen ?? kitchen),
     };
@@ -188,10 +222,19 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
       if (final.length) await wait(tokens.motion.stagger['reel-stop'] * (final.length - 1) + tokens.motion.duration.slow);
       setReel(null);
     }
-    if (!r) return;
+    if (!r) return null;
     setResult(r);
     setSeen(r.plates.map((p) => p.plate_key));
     setSwapped({});
+    return r;
+  }
+
+  // AI's recipe for a craving we can't serve as a plate, with no price. False when the AI has nothing.
+  async function lookOutside(name: string, people: number) {
+    setOutside('loading');
+    const rec = await post<{ state: string; recipe?: OutsideRecipe }>('/api/v1/recipe', { text: name, people });
+    setOutside(rec?.state === 'ok' && rec.recipe ? rec.recipe : null);
+    return rec?.state === 'ok' && !!rec.recipe;
   }
 
   // "Not this": swap that one card for the next best plate nobody has seen this session.
@@ -265,14 +308,16 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
     if (c.missing_dish || (!understood && !found)) {
       // A named dish we don't have, or nothing on the menu matches: look outside, and show plates only if that finds
       // nothing either.
-      setOutside('loading');
-      const rec = await post<{ state: string; recipe?: OutsideRecipe }>('/api/v1/recipe', { text: c.missing_dish || text, people: o.people });
-      if (rec?.state === 'ok' && rec.recipe) return setOutside(rec.recipe);
-      setOutside(null);
+      if (await lookOutside(c.missing_dish || text, o.people)) return;
       await pick(C.DECK_SIZE, { ...o, craving: null });
       return setCravingNote('fallback');
     }
-    await pick(C.DECK_SIZE, { ...o, craving: next });
+    const got = await pick(C.DECK_SIZE, { ...o, craving: next });
+    // A dish on our list that still makes no plate (no prices yet, like shawarma): show how to make it instead.
+    if (got && !got.plates.length && c.include_components.length) {
+      setResult(null);
+      if (!(await lookOutside(r.labels[c.include_components[0]] ?? text, o.people))) setResult(got);
+    }
   }
 
   function removeChip(id: string) {
@@ -367,30 +412,33 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
       const a = answers[part as keyof typeof answers];
       return (
         <span key={i} className="inline-flex items-center">
-          <span className="sw-ring relative inline-flex rounded-pill p-[3px] shadow-button focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus" style={{ ['--sw-ring-delay' as string]: `${-i * 700}ms` }}>
-          <span className="relative inline-flex min-h-[42px] items-center gap-0.5 rounded-pill bg-palm-100 px-2">
-            {/* Keyed by the value, so a new answer pops in (M-03). */}
-            <span key={a.value} className="sw-pop">
-              {a.label}
+          <span
+            className="sw-ring relative inline-flex rounded-pill p-[3px] shadow-button focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus"
+            style={{ ['--sw-ring-delay' as string]: `${-i * 700}ms` }}
+          >
+            <span className="relative inline-flex min-h-[42px] items-center gap-0.5 rounded-pill bg-palm-100 px-2">
+              {/* Keyed by the value, so a new answer pops in (M-03). */}
+              <span key={a.value} className="sw-pop">
+                {a.label}
+              </span>
+              <CaretIcon size={16} />
+              <select
+                aria-label={t('home.sentence.edit', { value: a.label })}
+                value={a.value}
+                onChange={(e) => {
+                  // Blur first: the amount sheet hands focus back on close, and iOS would reopen this picker.
+                  if (e.target.value === 'other') e.target.blur();
+                  a.set(e.target.value);
+                }}
+                className="absolute inset-0 cursor-pointer opacity-0"
+              >
+                {a.options.map(([v, text]) => (
+                  <option key={v} value={v}>
+                    {text}
+                  </option>
+                ))}
+              </select>
             </span>
-            <CaretIcon size={16} />
-            <select
-              aria-label={t('home.sentence.edit', { value: a.label })}
-              value={a.value}
-              onChange={(e) => {
-                // Blur first: the amount sheet hands focus back on close, and iOS would reopen this picker.
-                if (e.target.value === 'other') e.target.blur();
-                a.set(e.target.value);
-              }}
-              className="absolute inset-0 cursor-pointer opacity-0"
-            >
-              {a.options.map(([v, text]) => (
-                <option key={v} value={v}>
-                  {text}
-                </option>
-              ))}
-            </select>
-          </span>
           </span>
         </span>
       );
@@ -463,9 +511,7 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
             <LogoMark size={30} />
             {C.APP_NAME}
           </span>
-          <div className="flex items-center gap-2">
-            {filtersButton}
-          </div>
+          <div className="flex items-center gap-2">{filtersButton}</div>
         </header>
       )}
       <FiltersSheet dialog={sheet} filters={filters} onApply={applyFilters} />
@@ -473,23 +519,29 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
 
       {!onPlates && (
         <>
-      <section className="mt-2 flex flex-col rounded-xl border-2 border-ink bg-surface px-3.5 pb-3.5 pt-3 shadow-button">
-        {greeting}
-        <hr className="my-2 border-line" />
-        {/* The amount and people pills sit in one no-wrap group, so they always share a line. */}
-        <p className="flex flex-wrap items-center gap-x-1 gap-y-3.5 type-title-m">
-          {nodes[0]}
-          <span className="inline-flex items-center gap-x-1.5 whitespace-nowrap">{nodes.slice(1, 4)}</span>
-          {nodes.slice(4)}
-        </p>
-      </section>
+          <section className="mt-2 flex flex-col rounded-xl border-2 border-ink bg-surface px-3.5 pb-3.5 pt-3 shadow-button">
+            {greeting}
+            <hr className="my-2 border-line" />
+            {/* The amount and people pills sit in one no-wrap group, so they always share a line. */}
+            <p className="flex flex-wrap items-center gap-x-1 gap-y-3.5 type-title-m">
+              {nodes[0]}
+              <span className="inline-flex items-center gap-x-1.5 whitespace-nowrap">{nodes.slice(1, 4)}</span>
+              {nodes.slice(4)}
+            </p>
+          </section>
 
-      {/* What's at home, full width. The craving moved to a button beside Show me 3 (Victor, 10 December 2026). */}
-      {cooking && (
-        <div className="mt-3.5">
-          <Tile icon={<HouseIcon size={24} />} title={t('house.title')} hint={listed.length ? listed.join(', ') : t('home.house.hint')} on={!!listed.length} onOpen={openHouse} />
-        </div>
-      )}
+          {/* What's at home, full width. The craving moved to a button beside Show me 3 (Victor, 10 December 2026). */}
+          {cooking && (
+            <div className="mt-3.5">
+              <Tile
+                icon={<HouseIcon size={24} />}
+                title={t('house.title')}
+                hint={listed.length ? listed.join(', ') : t('home.house.hint')}
+                on={!!listed.length}
+                onOpen={openHouse}
+              />
+            </div>
+          )}
         </>
       )}
       <dialog
@@ -536,67 +588,67 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
       </dialog>
 
       {onPlates && (
-      <section ref={answer} aria-live="polite" className="sw-deal mt-2 grid scroll-mt-16 gap-3">
-        {reel && createPortal(<Reel items={reelItems} final={reel.final} onSkip={() => skip.current?.()} />, document.body)}
-        {cravingNote === 'thinking' ? <Thinking text={t('craving.thinking')} /> : slow && <p className="text-ink-2">{t('reveal.slow')}</p>}
-        {failed && <p className="text-scotch">{t('error.generic')}</p>}
-        {cravingNote === 'offTopic' && (
-          <div>
-            <p>{t('craving.offTopic')}</p>
-            <button type="button" onClick={() => pick(1)} className="mt-2 min-h-12 rounded-pill border-2 border-ink bg-palm px-3.5 type-label">
-              {t('home.cta.pick')}
-            </button>
-          </div>
-        )}
-        {cravingNote === 'fallback' && <p className="text-ink-2">{t('craving.fallback')}</p>}
-        {outside === 'loading' && <Thinking text={t('craving.outside.looking')} />}
-        {outside && outside !== 'loading' && !result && <OutsideCard recipe={outside} />}
-        {craving && (
-          <div className="flex items-center gap-1 self-start rounded-pill border-2 border-ink bg-palm-100 pl-3.5">
-            <button type="button" onClick={() => setCravingOpen(true)} className="min-h-12 type-label">
-              “{cravingText}”
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                clearCraving();
-                back();
-              }}
-              aria-label={t('craving.clear')}
-              className="grid size-12 place-items-center rounded-pill"
-            >
-              <CloseIcon size={18} />
-            </button>
-          </div>
-        )}
-        {craving && (
-          <CravingChips key={cravingRuns} active={craving} cooking={cooking} have={have} onRemove={removeChip} onMode={cravingMode} onAddHouse={addHouse} />
-        )}
-        {result && !reel && cooking && nothingHome && !listed.length && (
-          <p className="type-caption text-ink-2">
-            {t('home.house.nothing.note')}
-            {lifted && ` ${t('home.house.nothing.lifted')}`}
-          </p>
-        )}
-        {result && !reel && result.few && !lifted && !craving && (
-          <p className="type-caption text-amber">{t('deck.few', { budget: formatNaira(budget), people: peopleLabel })}</p>
-        )}
-        {result && !reel && (
-          <Results
-            result={result}
-            budget={budget}
-            people={people}
-            peopleLabel={peopleLabel}
-            inKitchen={inKitchen}
-            onNotThis={replace}
-            onSwap={swap}
-            busy={busy}
-            craving={!!craving}
-            onWithout={withoutCraving}
-            onChange={back}
-          />
-        )}
-      </section>
+        <section ref={answer} aria-live="polite" className="sw-deal mt-2 grid scroll-mt-16 gap-3">
+          {reel && createPortal(<Reel items={reelItems} final={reel.final} onSkip={() => skip.current?.()} />, document.body)}
+          {cravingNote === 'thinking' ? <Thinking text={t('craving.thinking')} /> : slow && <p className="text-ink-2">{t('reveal.slow')}</p>}
+          {failed && <p className="text-scotch">{t('error.generic')}</p>}
+          {cravingNote === 'offTopic' && (
+            <div>
+              <p>{t('craving.offTopic')}</p>
+              <button type="button" onClick={() => pick(1)} className="mt-2 min-h-12 rounded-pill border-2 border-ink bg-palm px-3.5 type-label">
+                {t('home.cta.pick')}
+              </button>
+            </div>
+          )}
+          {cravingNote === 'fallback' && <p className="text-ink-2">{t('craving.fallback')}</p>}
+          {outside === 'loading' && <Thinking text={t('craving.outside.looking')} />}
+          {outside && outside !== 'loading' && !result && <OutsideCard recipe={outside} />}
+          {craving && (
+            <div className="flex items-center gap-1 self-start rounded-pill border-2 border-ink bg-palm-100 pl-3.5">
+              <button type="button" onClick={() => setCravingOpen(true)} className="min-h-12 type-label">
+                “{cravingText}”
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  clearCraving();
+                  back();
+                }}
+                aria-label={t('craving.clear')}
+                className="grid size-12 place-items-center rounded-pill"
+              >
+                <CloseIcon size={18} />
+              </button>
+            </div>
+          )}
+          {craving && (
+            <CravingChips key={cravingRuns} active={craving} cooking={cooking} have={have} onRemove={removeChip} onMode={cravingMode} onAddHouse={addHouse} />
+          )}
+          {result && !reel && cooking && nothingHome && !listed.length && (
+            <p className="type-caption text-ink-2">
+              {t('home.house.nothing.note')}
+              {lifted && ` ${t('home.house.nothing.lifted')}`}
+            </p>
+          )}
+          {result && !reel && result.few && !lifted && !craving && (
+            <p className="type-caption text-amber">{t('deck.few', { budget: formatNaira(budget), people: peopleLabel })}</p>
+          )}
+          {result && !reel && (
+            <Results
+              result={result}
+              budget={budget}
+              people={people}
+              peopleLabel={peopleLabel}
+              inKitchen={inKitchen}
+              onNotThis={replace}
+              onSwap={swap}
+              busy={busy}
+              craving={!!craving}
+              onWithout={withoutCraving}
+              onChange={back}
+            />
+          )}
+        </section>
       )}
       {/* "Nothing else fits" shows as a toast above the bottom buttons, so it is seen right where Swap or Not this was tapped. */}
       <p
@@ -608,35 +660,32 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
       {!onPlates && promo && <div className="mt-3.5">{promo}</div>}
 
       {/* Bottom offset is the nav's real height (tabs, top padding, safe area), so nothing hides under it. */}
-      <div className={`sticky bottom-[calc(4.125rem+max(env(safe-area-inset-bottom),0.5rem))] -mx-3.5 mt-auto bg-cream px-3.5 shadow-sheet ${onPlates ? 'py-0.5' : 'pb-1 pt-2'}`}>
-        {!onPlates && needHouse && <p className="mb-1.5 text-center type-caption text-ink-2">{t('home.house.first')}</p>}
-        {!onPlates && (
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setCravingOpen(true)}
-              className={`flex min-h-12 flex-1 basis-0 items-center justify-center gap-1.5 rounded-pill border-2 border-ink px-3.5 type-title-m shadow-button ${craving ? 'bg-ugu-100' : 'bg-surface'}`}
-            >
-              <SparkleIcon size={18} />
-              {t('home.craving.button')}
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => (needHouse ? openHouse() : pick(C.DECK_SIZE))}
-              className={`flex min-h-12 flex-1 basis-0 items-center justify-center rounded-pill border-2 type-title-m disabled:opacity-60 ${needHouse ? 'border-ink-3 bg-sunken text-ink-3' : 'border-ink bg-palm shadow-button'}`}
-            >
-              {t('home.cta.show3')}
-            </button>
-          </div>
-        )}
-        {/* With 3 plates already on screen the link would offer what is shown, so it goes. */}
-        {onPlates && (result?.plates.length ?? 0) <= 1 && (
-          <button type="button" disabled={busy} onClick={() => pick(C.DECK_SIZE)} className="mx-auto block min-h-12 type-label underline underline-offset-4">
-            {t('home.cta.show3Instead')}
-          </button>
-        )}
-      </div>
+      {/* The plates screen has no bottom bar: Pick for me sits at the top (Victor, 10 December 2026). */}
+      {!onPlates && (
+        <div className="sticky bottom-[calc(4.125rem+max(env(safe-area-inset-bottom),0.5rem))] -mx-3.5 mt-auto bg-cream px-3.5 pb-1 pt-2 shadow-sheet">
+          {!onPlates && needHouse && <p className="mb-1.5 text-center type-caption text-ink-2">{t('home.house.first')}</p>}
+          {!onPlates && (
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setCravingOpen(true)}
+                className={`flex min-h-12 flex-1 basis-0 items-center justify-center gap-1.5 rounded-pill border-2 border-ink px-3.5 type-title-m shadow-button ${craving ? 'bg-ugu-100' : 'bg-surface'}`}
+              >
+                <SparkleIcon size={18} />
+                {t('home.craving.button')}
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => (needHouse ? openHouse() : pick(C.DECK_SIZE))}
+                className={`flex min-h-12 flex-1 basis-0 items-center justify-center rounded-pill border-2 type-title-m disabled:opacity-60 ${needHouse ? 'border-ink-3 bg-sunken text-ink-3' : 'border-ink bg-palm shadow-button'}`}
+              >
+                {t('home.cta.show3')}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </>
   );
 }
@@ -759,7 +808,11 @@ function Results({
           <p className="mt-0.5 type-caption text-ink-2">
             {t('plate.basis._', { budget: formatNaira(budget), people: peopleLabel })}
             {inKitchen && ` · ${t('plate.basis.house')}`} ·{' '}
-            <button type="button" onClick={onChange} className="relative type-caption underline after:absolute after:-inset-x-2 after:-inset-y-3.5 after:content-['']">
+            <button
+              type="button"
+              onClick={onChange}
+              className="relative type-caption underline after:absolute after:-inset-x-2 after:-inset-y-3.5 after:content-['']"
+            >
               {t('plate.basis.change')}
             </button>
           </p>
@@ -816,7 +869,9 @@ function Deck({ titles, children }: { titles: string[]; children: ReactNode[] })
             onClick={() => go(i)}
             className={`flex min-h-14 items-center gap-1.5 rounded-md border-2 px-2 py-1.5 text-left ${i === at ? 'border-ink bg-egusi shadow-button' : 'border-ink-3 bg-surface'}`}
           >
-            <span className={`grid size-6 shrink-0 place-items-center rounded-pill type-label ${i === at ? 'bg-ink text-cream' : 'border-2 border-ink-3'}`}>{i + 1}</span>
+            <span className={`grid size-6 shrink-0 place-items-center rounded-pill type-label ${i === at ? 'bg-ink text-cream' : 'border-2 border-ink-3'}`}>
+              {i + 1}
+            </span>
             <span className="line-clamp-2 type-caption">{title}</span>
           </button>
         ))}
@@ -879,14 +934,14 @@ function PlateCard({
     <article className="rounded-lg border-2 border-ink bg-surface p-3.5">
       {picture && (
         <div className="relative mb-3">
-        <Image
-          src={picture}
-          alt={p.title}
-          width={640}
-          height={480}
-          sizes="(max-width: 480px) 100vw, 480px"
-          className="aspect-[4/3] w-full rounded-md object-cover"
-        />
+          <Image
+            src={picture}
+            alt={p.title}
+            width={640}
+            height={480}
+            sizes="(max-width: 480px) 100vw, 480px"
+            className="aspect-[4/3] w-full rounded-md object-cover"
+          />
           <div className="absolute right-2 top-2">
             <SaveButton icon plateKey={p.plate_key} title={p.title} people={people} />
           </div>
@@ -1064,10 +1119,21 @@ function HouseSheet({ options, kitchen, onShow, onNothing }: { options: HouseOpt
         <CloseButton label={t('close')} />
       </div>
       <p className="text-ink-2">{t('subtitle')}</p>
+      <fieldset className="mt-3.5 rounded-lg border-2 border-ink-3 bg-cream p-3">
+        <legend className="float-left w-full border-b border-ink-3 pb-2 type-title-m">{t('group.foodstuff')}</legend>
+        <div className="clear-left flex flex-wrap gap-2 pt-2.5">
+          {items(allFood ? options.foodstuff : options.foodstuff.slice(0, FOODSTUFF_SHOWN), 'foodstuff')}
+          {!allFood && options.foodstuff.length > FOODSTUFF_SHOWN && (
+            <button type="button" onClick={() => setAllFood(true)} className="min-h-12 px-3 type-label underline">
+              {t('more')}
+            </button>
+          )}
+        </div>
+      </fieldset>
       {!!options.cooked.length && (
-        <fieldset className="mt-3.5">
-          <legend className="type-label">{t('group.cooked')}</legend>
-          <div className="mt-2 flex flex-wrap gap-2">
+        <fieldset className="mt-3.5 rounded-lg border-2 border-ink-3 bg-cream p-3">
+          <legend className="float-left w-full border-b border-ink-3 pb-2 type-title-m">{t('group.cooked')}</legend>
+          <div className="clear-left flex flex-wrap gap-2 pt-2.5">
             {options.cooked.map((c) => {
               const have = kitchen.cooked.find((k) => k.id === c.id);
               return (
@@ -1080,19 +1146,8 @@ function HouseSheet({ options, kitchen, onShow, onNothing }: { options: HouseOpt
           </div>
         </fieldset>
       )}
-      <fieldset className="mt-3.5">
-        <legend className="type-label">{t('group.foodstuff')}</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {items(allFood ? options.foodstuff : options.foodstuff.slice(0, FOODSTUFF_SHOWN), 'foodstuff')}
-          {!allFood && options.foodstuff.length > FOODSTUFF_SHOWN && (
-            <button type="button" onClick={() => setAllFood(true)} className="min-h-12 px-3 type-label underline">
-              {t('more')}
-            </button>
-          )}
-        </div>
-      </fieldset>
-      <details open={basicsOpen} className="mt-3.5">
-        <summary className="min-h-12 cursor-pointer py-3 type-label">
+      <details open={basicsOpen} className="mt-3.5 rounded-lg border-2 border-ink-3 bg-cream p-3">
+        <summary className="min-h-12 cursor-pointer content-center type-title-m">
           {kitchen.basic.length ? t('basic.collapsed', { count: kitchen.basic.length }) : t('group.basic')}
         </summary>
         <div className="mt-2 flex flex-wrap gap-2">{items(options.basic, 'basic')}</div>
@@ -1141,7 +1196,11 @@ function HouseText({ options, kitchen }: { options: HouseOptions; kitchen: Kitch
     setBusy(true);
     setUnknown(null);
     try {
-      const res = await fetch('/api/v1/craving', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: v, house: true }) });
+      const res = await fetch('/api/v1/craving', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: v, house: true }),
+      });
       const r = res.ok ? ((await res.json()) as CravingReply) : null;
       const ids = r ? [...r.craving.have_cooked, ...r.craving.have_ingredients] : [];
       if (r && ids.length) setFound({ ids, labels: r.labels });
@@ -1166,7 +1225,8 @@ function HouseText({ options, kitchen }: { options: HouseOptions; kitchen: Kitch
           {t('house.text.label')}
         </label>
         <div className="mt-2 flex gap-2">
-          <input {...NO_AUTOFILL}
+          <input
+            {...NO_AUTOFILL}
             id="house-text"
             value={text}
             maxLength={C.CRAVING_MAX_CHARS}
@@ -1259,13 +1319,15 @@ function Tile({
       <button
         type="button"
         onClick={onOpen}
-        className={`flex h-full min-h-24 w-full flex-col justify-center gap-0 rounded-lg border-2 border-ink p-3 text-left shadow-button ${on ? 'bg-ugu-100' : 'bg-surface'}`}
+        className={`flex h-full min-h-24 w-full items-center justify-center rounded-lg border-2 border-ink p-3 text-left shadow-button ${on ? 'bg-ugu-100' : 'bg-surface'}`}
       >
-        <span className="flex items-center gap-2">
+        <span className="flex max-w-full items-center gap-2.5">
           <span className="grid size-11 shrink-0 place-items-center rounded-pill border-2 border-ink bg-egusi">{icon}</span>
-          <span className="type-title-m">{title}</span>
+          <span className="flex min-w-0 flex-col">
+            <span className="type-title-m">{title}</span>
+            <span className="line-clamp-2 type-body-m text-ink-2">{hint}</span>
+          </span>
         </span>
-        <span className="-mt-3 line-clamp-2 pl-[3.25rem] type-body-m text-ink-2">{hint}</span>
       </button>
       {onClear && (
         <button type="button" onClick={onClear} aria-label={clearLabel} className="absolute right-1 top-1 grid size-12 place-items-center rounded-pill">
@@ -1352,7 +1414,8 @@ function BudgetSheet({ open, onClose, budget, onUse }: { open: boolean; onClose:
         <label htmlFor="budget-amount" className="type-label">
           {t('home.budget.label')}
         </label>
-        <input {...NO_AUTOFILL}
+        <input
+          {...NO_AUTOFILL}
           id="budget-amount"
           inputMode="numeric"
           autoComplete="off"
@@ -1377,13 +1440,13 @@ function BudgetSheet({ open, onClose, budget, onUse }: { open: boolean; onClose:
 function Thinking({ text }: { text: string }) {
   return (
     <div role="status" className="sw-ring relative rounded-xl p-[3px] shadow-button">
-      <div className="flex min-h-24 items-center gap-3 rounded-[calc(var(--radius-xl)-3px)] bg-surface px-4">
+      <div className="flex min-h-28 items-center gap-3.5 rounded-[calc(var(--radius-xl)-3px)] bg-surface px-4">
         <span className="grid size-11 shrink-0 place-items-center rounded-pill border-2 border-ink bg-egusi">
           <span className="grid motion-safe:animate-spin [animation-duration:2.4s]">
             <SparkleIcon size={22} />
           </span>
         </span>
-        <p className="type-title-m">{text}</p>
+        <p className="type-title-l">{text}</p>
       </div>
     </div>
   );

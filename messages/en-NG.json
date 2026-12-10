@@ -311,7 +311,10 @@
     "custom": {
       "tag": "Not in picks yet"
     },
-    "pickFirst": "Tap what you have first, or tap “I have nothing at home”."
+    "pickFirst": "Tap what you have first, or tap “I have nothing at home”.",
+    "names": {
+      "rice-local-parboiled": "Ordinary rice"
+    }
   },
   "cook": {
     "next": "Next",

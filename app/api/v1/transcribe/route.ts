@@ -20,6 +20,8 @@ export async function POST(request: Request) {
   body.set('file', clip, `clip.${ext}`);
   body.set('model', C.VOICE_MODEL);
   body.set('response_format', 'json');
+  // English only (Victor, 10 December 2026): no Pidgin or other languages from the mic.
+  body.set('language', 'en');
   // Names Whisper often misspells, so a Lagos craving comes back the way people write it.
   body.set('prompt', 'Nigerian food: jollof, egusi, efo riro, amala, ewedu, eba, garri, suya, puff-puff, moi moi, akara, ofada, abeg, wetin, chop.');
   const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {

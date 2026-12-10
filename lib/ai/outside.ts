@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { geminiJson, geminiSchema, type GeminiCall } from './gemini';
+import { geminiSchema, type GeminiCall } from './gemini';
+import { publicJson } from './public';
 import { T3_SYSTEM } from './t3';
 
 // A craving the catalogue doesn't have (Victor, 10 December 2026): AI writes how to make it, with no prices, because
@@ -32,7 +33,7 @@ export const outsideSchema = z.object({
 export type OutsideRecipe = z.infer<typeof outsideSchema>;
 
 export async function outsideRecipe(text: string, people: number, ai: Omit<GeminiCall, 'system' | 'prompt' | 'schema'>, fetchFn: typeof fetch = fetch) {
-  const r = await geminiJson(
+  const r = await publicJson(
     { ...ai, system: SYSTEM, prompt: `People: ${people}\nCraving: """${text}"""`, schema: geminiSchema(z.toJSONSchema(outsideSchema)) },
     fetchFn,
   );

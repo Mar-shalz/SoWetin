@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { geminiJson, geminiSchema, type GeminiCall } from './gemini';
+import { geminiSchema, type GeminiCall } from './gemini';
+import { publicJson } from './public';
 
 // The Chop Personality read (Victor, 10 November 2026): two playful sentences on the plates someone said yum and nah to.
 // Dish names in, one line out. The personality itself is still worked out by our code (BR-151); this only describes it.
@@ -20,7 +21,7 @@ export async function personaRead(
   ai: Pick<GeminiCall, 'key' | 'model' | 'timeoutMs' | 'thinking'>,
   fetchFn: typeof fetch = fetch,
 ): Promise<string | null> {
-  const r = await geminiJson(
+  const r = await publicJson(
     {
       ...ai,
       system: SYSTEM,

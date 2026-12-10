@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { draftJson } from './draft-chain';
-import { geminiJson, geminiSchema, type GeminiCall } from './gemini';
+import { geminiSchema, type GeminiCall } from './gemini';
+import { publicJson } from './public';
 import { scrub } from './craving';
 
 // T2 Ask Chef (doc 03, section 7.2): one question about one dish, answered from that dish's own recipe.
@@ -82,7 +83,7 @@ export async function askChef(
     }`,
     prompt: `<language>${lang.code === 'pcm' ? 'pcm' : 'en'}</language>\n<question>${scrub(question)}</question>`,
   };
-  let r = await geminiJson({ ...ai, ...call, schema: geminiSchema(z.toJSONSchema(schema)) }, fetchFn);
+  let r = await publicJson({ ...ai, ...call, schema: geminiSchema(z.toJSONSchema(schema)) }, fetchFn);
   // Gemini's free tier is the first try (D-36). When it fails, the free providers (Groq, Cerebras...) answer instead.
   if (!r.ok) r = await draftJson({ ...call, schema: z.toJSONSchema(schema), timeoutMs: ai.timeoutMs }, { key: ai.key, model: ai.model }, fetchFn);
   if (!r.ok) return { ok: false, reason: r.reason === 'quota' ? 'quota' : 'busy' };

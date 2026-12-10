@@ -8,7 +8,7 @@ type Provider = (c: PlainCall, fetchFn: typeof fetch) => Promise<GeminiResult>;
 
 // Groq and Mistral speak the OpenAI chat format. They have no JSON Schema field here, so the schema goes in the
 // system text and Zod checks the answer afterwards.
-async function chatJson(url: string, key: string, model: string, c: PlainCall, fetchFn: typeof fetch): Promise<GeminiResult> {
+export async function chatJson(url: string, key: string, model: string, c: PlainCall, fetchFn: typeof fetch): Promise<GeminiResult> {
   const started = Date.now();
   const latency = () => Date.now() - started;
   let res: Response;
