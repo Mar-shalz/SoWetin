@@ -12,10 +12,10 @@
   },
   "home": {
     "greeting": {
-      "breakfast": "Morning o. So, wetin we go chop for breakfast?",
-      "lunch": "Lunch don reach. So, wetin we go chop?",
-      "dinner": "Evening don reach. So, wetin we go chop tonight?",
-      "late_night": "Hunger dey catch you this night? So, wetin we go chop?"
+      "breakfast": "Morning o. So wetin we dey chop?",
+      "lunch": "Lunch don reach. So wetin we dey chop?",
+      "dinner": "Evening don reach. So wetin we dey chop?",
+      "late_night": "Hunger dey catch you this night? So wetin we dey chop?"
     },
     "sentence": {
       "_": "I get {budget} for {people}, and I go {mode}.",
@@ -44,7 +44,8 @@
     "cta": {
       "pick": "Pick am for me",
       "show3Instead": "Show me 3 instead",
-      "filters": "Filters"
+      "filters": "Filters",
+      "show3": "Show me 3"
     },
     "filters": {
       "on": "Filters, {count} dey on"

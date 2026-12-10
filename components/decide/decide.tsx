@@ -430,7 +430,7 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
           </div>
         </header>
       ) : (
-        <header className="flex min-h-14 items-center justify-between gap-2">
+        <header className="sticky top-0 z-20 -mx-3.5 -mt-3.5 flex min-h-14 items-center justify-between gap-2 bg-cream px-3.5 py-2">
           <span className="flex items-center gap-2 type-title-l">
             <LogoMark size={30} />
             {C.APP_NAME}
@@ -599,21 +599,21 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
       {!onPlates && promo && <div className="mt-3.5">{promo}</div>}
 
       {/* Bottom offset is the nav's real height (tabs, top padding, safe area), so nothing hides under it. */}
-      <div className={`sticky bottom-[calc(4.125rem+max(env(safe-area-inset-bottom),0.5rem))] mt-auto bg-cream ${onPlates ? 'py-0.5' : 'pb-1 pt-3'}`}>
+      <div className={`sticky bottom-[calc(4.125rem+max(env(safe-area-inset-bottom),0.5rem))] -mx-3.5 mt-auto bg-cream px-3.5 shadow-sheet ${onPlates ? 'py-0.5' : 'pb-1 pt-3'}`}>
         {!onPlates && needHouse && <p className="mb-2 text-center type-caption text-ink-2">{t('home.house.first')}</p>}
         {!onPlates && (
           <button
             type="button"
             disabled={busy}
-            onClick={() => (needHouse ? openHouse() : pick(1))}
+            onClick={() => (needHouse ? openHouse() : pick(C.DECK_SIZE))}
             className={`flex min-h-14 w-full items-center justify-center rounded-pill border-2 type-title-m disabled:opacity-60 ${needHouse ? 'border-ink-3 bg-sunken text-ink-3' : 'border-ink bg-palm shadow-button'}`}
           >
-            {t('home.cta.pick')}
+            {t('home.cta.show3')}
           </button>
         )}
         {/* With 3 plates already on screen the link would offer what is shown, so it goes. */}
-        {!(onPlates && (result?.plates.length ?? 0) > 1) && (
-          <button type="button" disabled={busy} onClick={() => (needHouse && !onPlates ? openHouse() : pick(C.DECK_SIZE))} className="mx-auto block min-h-12 type-label underline underline-offset-4">
+        {onPlates && (result?.plates.length ?? 0) <= 1 && (
+          <button type="button" disabled={busy} onClick={() => pick(C.DECK_SIZE)} className="mx-auto block min-h-12 type-label underline underline-offset-4">
             {t('home.cta.show3Instead')}
           </button>
         )}

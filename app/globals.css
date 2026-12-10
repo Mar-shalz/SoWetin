@@ -235,7 +235,7 @@ html[data-motion='reduced'] .sw-pop {
   }
 }
 
-/* M-04 reel: names stream upward while the pick is fetched, then each window drops onto the chosen dish, 200 ms apart. */
+/* M-04 reel: names stream upward while the pick is fetched, then each window drops onto the chosen dish, 450 ms apart (tokens stagger.reel-stop). */
 @keyframes sw-reel {
   to {
     transform: translateY(-50%);
@@ -248,14 +248,14 @@ html[data-motion='reduced'] .sw-pop {
   }
 }
 .sw-reel-spin {
-  animation: sw-reel 900ms linear infinite;
+  animation: sw-reel 1600ms linear infinite;
 }
 .sw-reel-stop {
   animation: sw-reel-stop var(--sw-duration-slow) var(--ease-spin-stop) both;
 }
 .sw-reel > :nth-child(2) .sw-reel-stop {
-  animation-delay: 200ms;
+  animation-delay: 450ms;
 }
 .sw-reel > :nth-child(3) .sw-reel-stop {
-  animation-delay: 400ms;
+  animation-delay: 900ms;
 }
