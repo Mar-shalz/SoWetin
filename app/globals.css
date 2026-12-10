@@ -235,7 +235,7 @@ html[data-motion='reduced'] .sw-pop {
   }
 }
 
-/* M-04 reel: names stream upward while the pick is fetched, then each window drops onto the chosen dish, 450 ms apart (tokens stagger.reel-stop). */
+/* M-04 reel: names stream upward while the pick is fetched, then each window drops onto the chosen dish, 700 ms apart (tokens stagger.reel-stop). */
 @keyframes sw-reel {
   to {
     transform: translateY(-50%);
@@ -248,16 +248,16 @@ html[data-motion='reduced'] .sw-pop {
   }
 }
 .sw-reel-spin {
-  animation: sw-reel 1600ms linear infinite;
+  animation: sw-reel 2600ms linear infinite;
 }
 .sw-reel-stop {
   animation: sw-reel-stop var(--sw-duration-slow) var(--ease-spin-stop) both;
 }
 .sw-reel > :nth-child(2) .sw-reel-stop {
-  animation-delay: 450ms;
+  animation-delay: 700ms;
 }
 .sw-reel > :nth-child(3) .sw-reel-stop {
-  animation-delay: 900ms;
+  animation-delay: 1400ms;
 }
 
 /* Admin look (Victor, 10 December 2026): white cards on cream, tables that read as lists. Staff only. */
@@ -303,7 +303,7 @@ html[data-motion='reduced'] .sw-pop {
   position: absolute;
   inset: -150%;
   z-index: -1;
-  background: conic-gradient(from 0deg, transparent 0 62%, var(--color-egusi) 74%, var(--color-palm) 86%, transparent 96%);
+  background: conic-gradient(from 0deg, transparent 0 45%, var(--color-egusi) 58%, var(--color-palm) 75%, var(--color-scotch) 88%, transparent 97%);
   animation: sw-ring-spin 2800ms linear infinite;
   animation-delay: var(--sw-ring-delay, 0ms);
 }

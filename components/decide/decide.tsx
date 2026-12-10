@@ -101,7 +101,8 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
     const c = (o.craving === undefined ? craving : o.craving)?.c;
     const named = c && [c.boost_tags, c.avoid_tags, c.plate_types, c.include_components, c.exclude_components].some((a) => a.length);
     return {
-      budget_ngn: o.budget ?? budget,
+      // A craving names the food, so the sentence's amount stops limiting it; the cards say what it costs (Victor, 10 December 2026).
+      budget_ngn: o.budget ?? (named && !c.budget_ngn ? C.BUDGET_MAX : budget),
       people: o.people ?? people,
       mode: o.mode ?? mode,
       meal_time: c?.meal_time ?? meal_time,
@@ -245,11 +246,11 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
     }
     const next: ActiveCraving = { c, labels: r.labels, source: r.source, before };
     const o = {
-      budget: c.budget_ngn ? clampBudget(c.budget_ngn) : before.budget,
+      budget: c.budget_ngn ? clampBudget(c.budget_ngn) : undefined,
       people: c.people ? clampPeople(c.people) : before.people,
       mode: c.mode ?? before.mode,
     };
-    setBudget(o.budget);
+    setBudget(o.budget ?? before.budget);
     setPeople(o.people);
     setMode(o.mode);
     const understood = chipsOf(next, t).length > 0;
@@ -351,8 +352,8 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
       const a = answers[part as keyof typeof answers];
       return (
         <span key={i} className="inline-flex items-center">
-          <span className="sw-ring relative inline-flex rounded-pill p-0.5 shadow-button focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus" style={{ ['--sw-ring-delay' as string]: `${-i * 700}ms` }}>
-          <span className="relative inline-flex min-h-11 items-center gap-0.5 rounded-pill bg-palm-100 px-2.5">
+          <span className="sw-ring relative inline-flex rounded-pill p-[3px] shadow-button focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus" style={{ ['--sw-ring-delay' as string]: `${-i * 700}ms` }}>
+          <span className="relative inline-flex min-h-[42px] items-center gap-0.5 rounded-pill bg-palm-100 px-2.5">
             {/* Keyed by the value, so a new answer pops in (M-03). */}
             <span key={a.value} className="sw-pop">
               {a.label}
@@ -447,11 +448,11 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
 
       {!onPlates && (
         <>
-      <section className="mt-2 flex flex-col rounded-xl border-2 border-ink bg-surface px-3.5 py-2.5 shadow-button">
+      <section className="mt-2 flex flex-col rounded-xl border-2 border-ink bg-surface px-3.5 pb-3.5 pt-3 shadow-button">
         {greeting}
         <hr className="my-2 border-line" />
         {/* The amount and people pills sit in one no-wrap group, so they always share a line. */}
-        <p className="flex flex-wrap items-center gap-x-1.5 gap-y-2 type-title-m">
+        <p className="flex flex-wrap items-center gap-x-1.5 gap-y-3.5 type-title-m">
           {nodes[0]}
           <span className="inline-flex items-center gap-x-1.5 whitespace-nowrap">{nodes.slice(1, 4)}</span>
           {nodes.slice(4)}
@@ -566,7 +567,7 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
             {lifted && ` ${t('home.house.nothing.lifted')}`}
           </p>
         )}
-        {result && !reel && result.few && !lifted && (
+        {result && !reel && result.few && !lifted && !craving && (
           <p className="type-caption text-amber">{t('deck.few', { budget: formatNaira(budget), people: peopleLabel })}</p>
         )}
         {result && !reel && (
@@ -596,8 +597,8 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
       {!onPlates && promo && <div className="mt-3.5">{promo}</div>}
 
       {/* Bottom offset is the nav's real height (tabs, top padding, safe area), so nothing hides under it. */}
-      <div className={`sticky bottom-[calc(4.125rem+max(env(safe-area-inset-bottom),0.5rem))] -mx-3.5 mt-auto bg-cream px-3.5 shadow-sheet ${onPlates ? 'py-0.5' : 'pb-4 pt-3'}`}>
-        {!onPlates && needHouse && <p className="mb-2 text-center type-caption text-ink-2">{t('home.house.first')}</p>}
+      <div className={`sticky bottom-[calc(4.125rem+max(env(safe-area-inset-bottom),0.5rem))] -mx-3.5 mt-auto bg-cream px-3.5 shadow-sheet ${onPlates ? 'py-0.5' : 'pb-2 pt-2'}`}>
+        {!onPlates && needHouse && <p className="mb-1.5 text-center type-caption text-ink-2">{t('home.house.first')}</p>}
         {!onPlates && (
           <button
             type="button"
@@ -1009,6 +1010,7 @@ function HouseSheet({ options, kitchen, onShow, onNothing }: { options: HouseOpt
   const [allFood, setAllFood] = useState(false);
   // Basics collapse once some are chosen, decided when the sheet opens so it never folds away mid-tap.
   const [basicsOpen] = useState(!kitchen.basic.length);
+  const any = kitchen.cooked.length + kitchen.foodstuff.length + kitchen.basic.length + kitchen.custom.length > 0;
   const now = today();
   const chip = (active: boolean) => `min-h-12 rounded-pill border-2 px-3.5 type-label ${active ? 'border-ink bg-palm-100' : 'border-ink-3 bg-surface'}`;
   const toggle = (group: 'foodstuff' | 'basic', id: string) =>
@@ -1076,10 +1078,17 @@ function HouseSheet({ options, kitchen, onShow, onNothing }: { options: HouseOpt
       </details>
       <HouseText options={options} kitchen={kitchen} />
       <div className="mt-3.5 grid gap-2">
-        <button type="button" onClick={onShow} className="min-h-14 rounded-pill border-2 border-ink bg-palm type-title-m">
+        {/* Nothing picked: the button rests and says why, and "I have nothing at home" sits right under it. */}
+        {!any && <p className="text-center type-caption text-ink-2">{t('pickFirst')}</p>}
+        <button
+          type="button"
+          disabled={!any}
+          onClick={onShow}
+          className="min-h-14 rounded-pill border-2 border-ink bg-palm type-title-m disabled:border-ink-3 disabled:bg-sunken disabled:text-ink-3"
+        >
           {t('cta')}
         </button>
-        {kitchen.cooked.length + kitchen.foodstuff.length + kitchen.basic.length + kitchen.custom.length ? (
+        {any ? (
           <button type="button" onClick={() => saveKitchen(EMPTY_KITCHEN)} className="min-h-12 type-label underline">
             {t('clear')}
           </button>
@@ -1229,7 +1238,7 @@ function Tile({
       <button
         type="button"
         onClick={onOpen}
-        className={`flex h-full w-full flex-col items-start gap-1.5 rounded-lg border-2 border-ink p-2.5 text-left shadow-button ${on ? 'bg-palm-100' : 'bg-surface'}`}
+        className={`flex h-full w-full flex-col items-start gap-1.5 rounded-lg border-2 border-ink p-2.5 text-left shadow-button ${on ? 'bg-ugu-100' : 'bg-surface'}`}
       >
         <span className="grid size-7 place-items-center rounded-pill border-2 border-ink bg-egusi">{icon}</span>
         <span>

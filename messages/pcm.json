@@ -302,7 +302,8 @@
     },
     "custom": {
       "tag": "E never enter my picks"
-    }
+    },
+    "pickFirst": "Tap wetin you get first, or tap “I no get anything for house”."
   },
   "cook": {
     "next": "Next",
