@@ -1,5 +1,6 @@
+import { z } from 'zod';
 import { describe, expect, it } from 'vitest';
-import { EMPTY, parseCraving, prePass, scrub, type Vocab } from '@/lib/ai/craving';
+import { EMPTY, parseCraving, prePass, scrub, type Vocab, aiCravingSchema } from '@/lib/ai/craving';
 
 const vocab: Vocab = {
   tags: ['filling', 'light', 'peppery', 'soupy'],
@@ -74,9 +75,16 @@ describe('craving parse with the AI', () => {
     expect(r.craving).toMatchObject({ budget_ngn: 2000, boost_tags: ['peppery'], plate_types: ['soup_swallow'] });
   });
 
-  it('falls back to the pre-pass when the AI names something outside the catalogue', async () => {
+  it('drops a dish the AI names outside the catalogue and keeps the rest of its reading', async () => {
     const r = await parseCraving('2k jollof', vocab, scene, ai, false, answer({ ...AI_NONE, include_components: ['made-up-dish'] }));
-    expect(r).toEqual({ source: 'prepass', craving: expect.objectContaining({ budget_ngn: 2000, include_components: [] }) });
+    expect(r.source).toBe('ai');
+    expect(r.craving.include_components).not.toContain('made-up-dish');
+    expect(r.craving.budget_ngn).toBe(2000);
+  });
+
+  it('never sends dish slugs as a schema enum (Gemini refuses it as too many states)', () => {
+    const json = JSON.stringify(z.toJSONSchema(aiCravingSchema(vocab)));
+    for (const d of vocab.dishes) expect(json).not.toContain(`"${d.id}"`);
   });
 
   it('falls back with no AI at all, and when the AI is down', async () => {

@@ -35,7 +35,10 @@ export type Craving = {
 
 // The shape of the reply from the AI. Gemini's JSON Schema has no dependable null, so "the message doesn't say" is 0, -1 or
 // "none" here and becomes null in fromAi. A list the catalogue leaves empty must come back empty.
-const enumList = (ids: string[], max: number) => (ids.length ? z.array(z.enum(ids as [string, ...string[]])).max(max) : z.array(z.string()).max(0));
+// Gemini refuses a schema with every dish slug as an enum ("too many states"), so the lists are plain strings and
+// anything not in the vocabulary is dropped after the reply arrives (keep below).
+const enumList = (ids: string[], max: number) => z.array(z.string()).max(ids.length ? max : 0);
+const keep = (ids: string[], allowed: readonly string[]) => ids.filter((id) => allowed.includes(id));
 export function aiCravingSchema(v: Vocab) {
   const dishes = v.dishes.map((d) => d.id);
   return z.object({
@@ -190,7 +193,18 @@ export async function parseCraving(
     console.error('craving fallback', r.ok ? `schema ${parsed?.error.issues.slice(0, 3).map((i) => i.path.join('.')).join(' ')}` : r.reason, `${r.latencyMs}ms`);
     return { craving: pre, source: 'prepass' };
   }
-  const c = fromAi(parsed.data);
+  const d = parsed.data;
+  const dishIds = v.dishes.map((x) => x.id);
+  const c = fromAi({
+    ...d,
+    include_components: keep(d.include_components, dishIds),
+    exclude_components: keep(d.exclude_components, dishIds),
+    have_cooked: keep(d.have_cooked, v.cooked.map((x) => x.id)),
+    have_ingredients: keep(d.have_ingredients, v.ingredients.map((x) => x.id)),
+    boost_tags: keep(d.boost_tags, v.tags),
+    avoid_tags: keep(d.avoid_tags, v.tags),
+    plate_types: keep(d.plate_types, v.plateTypes),
+  });
   // The code's reading of money and people wins over the model's (doc 03, 7.1).
   const include = [...new Set([...pre.include_components.filter((id) => !c.have_cooked.includes(id)), ...c.include_components])];
   return {
