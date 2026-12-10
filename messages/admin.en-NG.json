@@ -34,7 +34,8 @@
     "marketTitle": "Market team sign-in",
     "marketIntro": "For market agents. Sign in with your email and password.",
     "marketLink": "Market team? Sign in with password",
-    "staffLink": "Staff? Sign in with authenticator code"
+    "staffLink": "Staff? Sign in with authenticator code",
+    "introPassword": "Sign in with your email and password. Staff then type the code from their authenticator app."
   },
   "mfa": {
     "title": "Enter your authenticator code",

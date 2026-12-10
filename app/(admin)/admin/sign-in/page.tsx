@@ -6,11 +6,12 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   // shortcut: with no SUPABASE_SERVICE_ROLE_KEY the code-only form can't work, so everyone gets the password form
   // (staff then go on to the authenticator page). Goes away once Victor adds the key in Vercel.
   const codeReady = !!process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const market = !codeReady || (await searchParams).team === 'market';
+  const team = (await searchParams).team === 'market';
+  const market = !codeReady || team;
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center py-10">
-      <h1 className="type-title-l">{t(market ? 'signIn.marketTitle' : 'signIn.title')}</h1>
-      <p className="mt-2 text-ink-2">{t(market ? 'signIn.marketIntro' : 'signIn.intro')}</p>
+      <h1 className="type-title-l">{t(team ? 'signIn.marketTitle' : 'signIn.title')}</h1>
+      <p className="mt-2 text-ink-2">{t(team ? 'signIn.marketIntro' : codeReady ? 'signIn.intro' : 'signIn.introPassword')}</p>
       <SignInForm
         key={String(market)}
         market={market}
