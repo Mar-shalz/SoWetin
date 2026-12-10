@@ -262,10 +262,11 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
     const understood = chipsOf(next, t).length > 0;
     const found = c.have_cooked.length + c.have_ingredients.length > 0;
     setCraving(understood || found ? next : null);
-    if (!understood && !found) {
-      // Nothing on the menu matches: look outside, and show plates only if that finds nothing either.
+    if (c.missing_dish || (!understood && !found)) {
+      // A named dish we don't have, or nothing on the menu matches: look outside, and show plates only if that finds
+      // nothing either.
       setOutside('loading');
-      const rec = await post<{ state: string; recipe?: OutsideRecipe }>('/api/v1/recipe', { text, people: o.people });
+      const rec = await post<{ state: string; recipe?: OutsideRecipe }>('/api/v1/recipe', { text: c.missing_dish || text, people: o.people });
       if (rec?.state === 'ok' && rec.recipe) return setOutside(rec.recipe);
       setOutside(null);
       await pick(C.DECK_SIZE, { ...o, craving: null });
@@ -604,7 +605,7 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
             <button
               type="button"
               onClick={() => setCravingOpen(true)}
-              className={`flex min-h-12 shrink-0 items-center gap-1.5 rounded-pill border-2 border-ink px-3.5 type-label shadow-button ${craving ? 'bg-ugu-100' : 'bg-surface'}`}
+              className={`flex min-h-12 flex-1 basis-0 items-center justify-center gap-1.5 rounded-pill border-2 border-ink px-3.5 type-title-m shadow-button ${craving ? 'bg-ugu-100' : 'bg-surface'}`}
             >
               <SparkleIcon size={18} />
               {t('home.craving.button')}
@@ -613,7 +614,7 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
               type="button"
               disabled={busy}
               onClick={() => (needHouse ? openHouse() : pick(C.DECK_SIZE))}
-              className={`flex min-h-12 flex-1 items-center justify-center rounded-pill border-2 type-title-m disabled:opacity-60 ${needHouse ? 'border-ink-3 bg-sunken text-ink-3' : 'border-ink bg-palm shadow-button'}`}
+              className={`flex min-h-12 flex-1 basis-0 items-center justify-center rounded-pill border-2 type-title-m disabled:opacity-60 ${needHouse ? 'border-ink-3 bg-sunken text-ink-3' : 'border-ink bg-palm shadow-button'}`}
             >
               {t('home.cta.show3')}
             </button>
@@ -1248,13 +1249,13 @@ function Tile({
       <button
         type="button"
         onClick={onOpen}
-        className={`flex h-full min-h-20 w-full flex-col justify-center gap-1 rounded-lg border-2 border-ink p-3 text-left shadow-button ${on ? 'bg-ugu-100' : 'bg-surface'}`}
+        className={`flex h-full min-h-24 w-full flex-col justify-center gap-1 rounded-lg border-2 border-ink p-3 text-left shadow-button ${on ? 'bg-ugu-100' : 'bg-surface'}`}
       >
         <span className="flex items-center gap-2">
           <span className="grid size-8 shrink-0 place-items-center rounded-pill border-2 border-ink bg-egusi">{icon}</span>
           <span className="type-title-m">{title}</span>
         </span>
-        <span className="line-clamp-2 type-caption text-ink-2">{hint}</span>
+        <span className="line-clamp-2 pl-10 type-body-m text-ink-2">{hint}</span>
       </button>
       {onClear && (
         <button type="button" onClick={onClear} aria-label={clearLabel} className="absolute right-1 top-1 grid size-12 place-items-center rounded-pill">
