@@ -259,3 +259,34 @@ html[data-motion='reduced'] .sw-pop {
 .sw-reel > :nth-child(3) .sw-reel-stop {
   animation-delay: 900ms;
 }
+
+/* Admin look (Victor, 10 December 2026): white cards on cream, tables that read as lists. Staff only. */
+.admin .admin-card {
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-button);
+}
+.admin table {
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-xl);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-button);
+}
+.admin thead tr {
+  background: var(--color-egusi-100);
+}
+.admin th,
+.admin td {
+  padding-left: 1rem;
+}
+.admin tbody tr:nth-child(even) {
+  background: var(--color-cream);
+}
+.admin tbody tr:hover {
+  background: var(--color-palm-100);
+}

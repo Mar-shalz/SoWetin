@@ -16,3 +16,17 @@ export async function requireStaff() {
   if (!staff) redirect('/admin/no-access');
   return { supabase, user, role: staff.role as 'admin' | 'editor' };
 }
+
+// Market agents: email and password only, no second factor (Victor, 10 December 2026). They only add prices that
+// wait for an admin; the database checks the same active flag on every row they send.
+export async function requireAgent() {
+  const supabase = await db();
+  if (!supabase) redirect('/admin/sign-in');
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect('/admin/sign-in');
+  const { data: agent } = await supabase.from('market_agents').select('active').eq('user_id', user.id).maybeSingle();
+  if (!agent?.active) redirect('/admin/no-access');
+  return { supabase, user };
+}

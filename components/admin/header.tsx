@@ -1,40 +1,37 @@
 import Link from 'next/link';
 import { signOut } from '@/app/(admin)/admin/actions';
+import { LogoMark } from '@/components/ui/icons';
 import { t } from '@/lib/admin/t';
+import { NavLinks } from './nav-links';
 
-export function AdminHeader({ email }: { email?: string }) {
+const LINKS = [
+  ['/admin', 'dishes'],
+  ['/admin/prices', 'prices'],
+  ['/admin/submissions', 'submissions'],
+  ['/admin/ingredients', 'ingredients'],
+  ['/admin/pairings', 'pairings'],
+  ['/admin/videos', 'videos'],
+  ['/admin/ai', 'ai'],
+  ['/admin/team', 'team'],
+  ['/admin/settings', 'settings'],
+] as const;
+
+// A sticky top bar: logo, the sections as pills (the current one filled), and who is signed in.
+// Market agents see only their own page, so their bar has no section links.
+export function AdminHeader({ email, market }: { email?: string; market?: boolean }) {
   return (
-    <header className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-      <nav className="flex flex-wrap items-center gap-5" aria-label={t('meta.title')}>
-        <Link href="/admin" className="type-title-m">
-          {t('meta.title')}
+    <header className="sticky top-0 z-20 -mx-6 mb-8 border-b-2 border-ink bg-cream/95 px-6 py-3 backdrop-blur">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link href={market ? '/admin/market' : '/admin'} className="flex items-center gap-2 type-title-m">
+          <LogoMark size={28} />
+          {t(market ? 'market.bar' : 'meta.title')}
         </Link>
-        <Link href="/admin" className="text-enamel underline">
-          {t('nav.dishes')}
-        </Link>
-        <Link href="/admin/prices" className="text-enamel underline">
-          {t('nav.prices')}
-        </Link>
-        <Link href="/admin/pairings" className="text-enamel underline">
-          {t('nav.pairings')}
-        </Link>
-        <Link href="/admin/ingredients" className="text-enamel underline">
-          {t('nav.ingredients')}
-        </Link>
-        <Link href="/admin/videos" className="text-enamel underline">
-          {t('nav.videos')}
-        </Link>
-        <Link href="/admin/ai" className="text-enamel underline">
-          {t('nav.ai')}
-        </Link>
-        <Link href="/admin/settings" className="text-enamel underline">
-          {t('nav.settings')}
-        </Link>
-      </nav>
-      <form action={signOut} className="flex flex-wrap items-center gap-3">
-        {email && <span className="type-caption text-ink-2">{t('nav.signedInAs', { email })}</span>}
-        <button className="min-h-12 rounded-pill border-2 border-ink bg-surface px-4 type-label">{t('nav.signOut')}</button>
-      </form>
+        <form action={signOut} className="flex flex-wrap items-center gap-3">
+          {email && <span className="type-caption text-ink-2 max-sm:hidden">{t('nav.signedInAs', { email })}</span>}
+          <button className="min-h-12 rounded-pill border-2 border-ink bg-surface px-4 type-label shadow-button">{t('nav.signOut')}</button>
+        </form>
+      </div>
+      {!market && <NavLinks links={LINKS.map(([href, key]) => [href, t(`nav.${key}`)])} label={t('meta.title')} />}
     </header>
   );
 }

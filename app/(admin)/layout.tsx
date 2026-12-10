@@ -11,8 +11,8 @@ export const dynamic = 'force-dynamic';
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-NG" className={`${display.variable} ${body.variable}`}>
-      <body>
-        <div className="mx-auto max-w-5xl px-6 py-8">{children}</div>
+      <body className="admin bg-cream">
+        <div className="mx-auto min-h-dvh max-w-6xl px-6 pb-16">{children}</div>
       </body>
     </html>
   );

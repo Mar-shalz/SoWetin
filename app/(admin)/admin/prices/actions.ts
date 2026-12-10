@@ -338,3 +338,58 @@ export async function runScout(_: Msg, form: FormData): Promise<Msg> {
   revalidatePath('/admin/prices');
   return { ok: t('prices.scout.done', { pages: result.pagesRead, kept: result.kept.length, rejected: result.rejected.length }) };
 }
+
+// Prices sent by market agents (Victor, 10 December 2026). Approve turns one into a market-check observation and
+// rebuilds that ingredient's price; reject only marks it. Admins only, and the database checks the same.
+export async function reviewSubmission(_: Msg, form: FormData): Promise<Msg> {
+  const { supabase, user, role } = await requireStaff();
+  if (role !== 'admin') return { error: t('prices.adminOnly') };
+  const id = z.uuid().safeParse(form.get('id'));
+  const approve = form.get('decision') === 'approve';
+  if (!id.success) return { error: t('errors.save') };
+  const { data: s } = await supabase.from('price_submissions').select('*').eq('id', id.data).eq('status', 'pending').maybeSingle();
+  if (!s) return { error: t('submissions.gone') };
+  const now = new Date().toISOString();
+  if (!approve) {
+    await supabase.from('price_submissions').update({ status: 'rejected', reviewed_by: user.id, reviewed_at: now }).eq('id', s.id);
+    revalidatePath('/admin/submissions');
+    return { ok: t('submissions.rejected') };
+  }
+  const { data: unit } = await supabase
+    .from('market_units')
+    .select('canonical_qty')
+    .eq('ingredient_id', s.ingredient_id)
+    .eq('area_id', s.area_id)
+    .eq('label', s.unit_label)
+    .maybeSingle();
+  if (!unit) return { error: t('submissions.noUnit') };
+  const { data: obs, error } = await supabase
+    .from('price_observations')
+    .insert({
+      ingredient_id: s.ingredient_id,
+      area_id: s.area_id,
+      unit_label: s.unit_label,
+      unit_canonical_qty: unit.canonical_qty,
+      price_ngn: s.price_ngn,
+      observed_on: s.observed_on,
+      market: s.market,
+      source: 'retail_survey',
+      notes: [s.description, t('submissions.sentBy', { email: s.agent_email })].filter(Boolean).join(' · '),
+      created_by: user.id,
+    })
+    .select('id')
+    .single();
+  if (error || !obs) {
+    console.error('reviewSubmission', error?.message);
+    return { error: t('errors.save') };
+  }
+  await supabase.from('price_submissions').update({ status: 'approved', reviewed_by: user.id, reviewed_at: now, observation_id: obs.id }).eq('id', s.id);
+  try {
+    await recompute(supabase, [s.ingredient_id]);
+  } catch (e) {
+    console.error('reviewSubmission recompute', e);
+  }
+  revalidatePath('/admin/submissions');
+  revalidatePath('/admin/prices');
+  return { ok: t('submissions.approved') };
+}

@@ -44,6 +44,12 @@ export async function signIn(_: SignInState, form: FormData): Promise<SignInStat
     // Only a credentials refusal reads as a wrong password; a captcha or rate limit says what really happened.
     return { error: error.status === 429 ? t('signIn.wait') : error.code === 'captcha_failed' ? t('signIn.captcha') : t('signIn.wrong') };
   }
+  // A market agent who isn't staff goes straight to the price form, with no authenticator step.
+  const [{ data: staff }, { data: agent }] = await Promise.all([
+    supabase.from('user_roles').select('role').maybeSingle(),
+    supabase.from('market_agents').select('active').maybeSingle(),
+  ]);
+  if (!staff && agent?.active) redirect('/admin/market');
   redirect('/admin/mfa');
 }
 
