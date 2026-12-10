@@ -1,5 +1,6 @@
 'use client';
 
+import { MicButton } from '@/components/ui/mic-button';
 import { useLocale, useTranslations } from 'next-intl';
 import { NO_AUTOFILL } from '@/components/ui/no-autofill';
 import { CloseButton } from '@/components/ui/close-button';
@@ -80,7 +81,7 @@ export function CravingSheet({ text, setText, busy, onFind }: { text: string; se
             e.preventDefault();
             run(text);
           }}
-          className="flex min-h-14 items-center gap-2 pl-3.5 pr-2"
+          className="flex min-h-14 flex-wrap items-center gap-2 pl-3.5 pr-2"
         >
           <SearchIcon size={20} />
           <input {...NO_AUTOFILL}
@@ -99,6 +100,7 @@ export function CravingSheet({ text, setText, busy, onFind }: { text: string; se
               <CloseIcon size={18} />
             </button>
           )}
+          <MicButton onText={(v) => setText(v)} />
           <button
             type="submit"
             disabled={!text.trim() || busy}

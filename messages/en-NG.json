@@ -742,5 +742,15 @@
     "unitBody": "Soon you will order only the pieces you need, one unit at a time, and get them at your door. We are still building it.",
     "back": "Back to the dish",
     "close": "Close"
+  },
+  "voice": {
+    "start": "Speak your craving",
+    "stop": "Stop and use what I said",
+    "listening": "Listening. Tap again when you're done.",
+    "working": "Turning your voice into words…",
+    "denied": "Mic is off for this site. Allow it in your browser, or type instead.",
+    "empty": "We didn't catch that. Try again, a bit closer to the phone.",
+    "failed": "Voice isn't working right now. Type it instead.",
+    "startQuestion": "Speak your question"
   }
 }

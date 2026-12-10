@@ -742,5 +742,15 @@
     "unitBody": "Soon you go fit order only the pieces wey you need, one unit at a time, and dem go bring am reach your door. We still dey build am.",
     "back": "Go back to the dish",
     "close": "Close"
+  },
+  "voice": {
+    "start": "Talk wetin you wan chop",
+    "stop": "Stop make we use wetin you talk",
+    "listening": "We dey hear you. Tap again when you finish.",
+    "working": "We dey turn your voice to words…",
+    "denied": "Mic dey off for this site. Allow am for your browser, or type am.",
+    "empty": "We no hear am well. Try again, bring phone near small.",
+    "failed": "Voice no dey work now. Type am instead.",
+    "startQuestion": "Talk your question"
   }
 }

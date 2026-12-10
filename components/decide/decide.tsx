@@ -407,6 +407,16 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
     houseSheet.current?.showModal();
   };
   const have = [...kitchen.cooked.map((c) => c.id), ...kitchen.foodstuff, ...kitchen.basic];
+  // Back on the home screen, a craving is done with: the Craving button rests and Show me 3 ignores it (Victor, 10 December 2026).
+  const view = params.get('view');
+  const [seenView, setSeenView] = useState(view);
+  if (seenView !== view) {
+    setSeenView(view);
+    if (view !== 'plates') {
+      setOutside(null);
+      clearCraving();
+    }
+  }
   const onPlates = params.get('view') === 'plates' && (busy || !!reel || !!result || failed || !!cravingNote || !!outside);
   const filtersButton = (
     <button
@@ -477,7 +487,7 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
       {/* What's at home, full width. The craving moved to a button beside Show me 3 (Victor, 10 December 2026). */}
       {cooking && (
         <div className="mt-3.5">
-          <Tile icon={<HouseIcon size={18} />} title={t('house.title')} hint={listed.length ? listed.join(', ') : t('home.house.hint')} on={!!listed.length} onOpen={openHouse} />
+          <Tile icon={<HouseIcon size={24} />} title={t('house.title')} hint={listed.length ? listed.join(', ') : t('home.house.hint')} on={!!listed.length} onOpen={openHouse} />
         </div>
       )}
         </>
@@ -528,7 +538,7 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
       {onPlates && (
       <section ref={answer} aria-live="polite" className="sw-deal mt-2 grid scroll-mt-16 gap-3">
         {reel && createPortal(<Reel items={reelItems} final={reel.final} onSkip={() => skip.current?.()} />, document.body)}
-        {cravingNote === 'thinking' ? <p className="text-ink-2">{t('craving.thinking')}</p> : slow && <p className="text-ink-2">{t('reveal.slow')}</p>}
+        {cravingNote === 'thinking' ? <Thinking text={t('craving.thinking')} /> : slow && <p className="text-ink-2">{t('reveal.slow')}</p>}
         {failed && <p className="text-scotch">{t('error.generic')}</p>}
         {cravingNote === 'offTopic' && (
           <div>
@@ -539,7 +549,7 @@ export function Decide({ greeting, house, promo, reelItems = [] }: { greeting: R
           </div>
         )}
         {cravingNote === 'fallback' && <p className="text-ink-2">{t('craving.fallback')}</p>}
-        {outside === 'loading' && <p className="text-ink-2">{t('craving.outside.looking')}</p>}
+        {outside === 'loading' && <Thinking text={t('craving.outside.looking')} />}
         {outside && outside !== 'loading' && !result && <OutsideCard recipe={outside} />}
         {craving && (
           <div className="flex items-center gap-1 self-start rounded-pill border-2 border-ink bg-palm-100 pl-3.5">
@@ -1249,13 +1259,13 @@ function Tile({
       <button
         type="button"
         onClick={onOpen}
-        className={`flex h-full min-h-24 w-full flex-col justify-center gap-1 rounded-lg border-2 border-ink p-3 text-left shadow-button ${on ? 'bg-ugu-100' : 'bg-surface'}`}
+        className={`flex h-full min-h-24 w-full flex-col justify-center gap-0 rounded-lg border-2 border-ink p-3 text-left shadow-button ${on ? 'bg-ugu-100' : 'bg-surface'}`}
       >
         <span className="flex items-center gap-2">
-          <span className="grid size-8 shrink-0 place-items-center rounded-pill border-2 border-ink bg-egusi">{icon}</span>
+          <span className="grid size-11 shrink-0 place-items-center rounded-pill border-2 border-ink bg-egusi">{icon}</span>
           <span className="type-title-m">{title}</span>
         </span>
-        <span className="line-clamp-2 pl-10 type-body-m text-ink-2">{hint}</span>
+        <span className="-mt-3 line-clamp-2 pl-[3.25rem] type-body-m text-ink-2">{hint}</span>
       </button>
       {onClear && (
         <button type="button" onClick={onClear} aria-label={clearLabel} className="absolute right-1 top-1 grid size-12 place-items-center rounded-pill">
@@ -1360,5 +1370,21 @@ function BudgetSheet({ open, onClose, budget, onUse }: { open: boolean; onClose:
         </button>
       </form>
     </dialog>
+  );
+}
+
+// A craving being read, or a recipe being found: big enough to see, with a ring that turns while it waits.
+function Thinking({ text }: { text: string }) {
+  return (
+    <div role="status" className="sw-ring relative rounded-xl p-[3px] shadow-button">
+      <div className="flex min-h-24 items-center gap-3 rounded-[calc(var(--radius-xl)-3px)] bg-surface px-4">
+        <span className="grid size-11 shrink-0 place-items-center rounded-pill border-2 border-ink bg-egusi">
+          <span className="grid motion-safe:animate-spin [animation-duration:2.4s]">
+            <SparkleIcon size={22} />
+          </span>
+        </span>
+        <p className="type-title-m">{text}</p>
+      </div>
+    </div>
   );
 }

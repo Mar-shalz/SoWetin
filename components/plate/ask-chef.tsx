@@ -1,5 +1,6 @@
 'use client';
 
+import { MicButton } from '@/components/ui/mic-button';
 import { useTranslations } from 'next-intl';
 import { NO_AUTOFILL } from '@/components/ui/no-autofill';
 import { CloseButton } from '@/components/ui/close-button';
@@ -116,7 +117,7 @@ export function AskChef({ dishes, people, en }: { dishes: { id: string; name: st
                 e.preventDefault();
                 void ask(q);
               }}
-              className="mt-3.5 flex gap-2"
+              className="mt-3.5 flex flex-wrap gap-2"
             >
               <input
                 {...NO_AUTOFILL}
@@ -127,6 +128,7 @@ export function AskChef({ dishes, people, en }: { dishes: { id: string; name: st
                 placeholder={t('chef.placeholder')}
                 className="min-h-12 min-w-0 flex-1 rounded-md border border-ink-3 bg-sunken px-3 type-input"
               />
+              <MicButton label={t('voice.startQuestion')} onText={(v) => setQ(v.slice(0, C.CHEF_QUESTION_MAX_CHARS))} />
               <button
                 disabled={!q.trim() || busy}
                 className={`${pill} min-w-24 shrink-0 border-ink bg-palm disabled:border-ink-3 disabled:bg-sunken disabled:text-ink-3`}

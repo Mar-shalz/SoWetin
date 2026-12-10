@@ -59,7 +59,8 @@ export const APP_CONFIG = {
     },
     blendSignals: 20,
   },
-  AI_PARSE_TIMEOUT_MS: 2500,
+  // Raised from 2.5 s so the AI reader gets to finish on the free tier (Victor, 10 December 2026).
+  AI_PARSE_TIMEOUT_MS: 7000,
   AI_CHEF_FIRST_TOKEN_MS: 2000,
   AI_CHEF_TIMEOUT_MS: 8000,
   TOAST_MS: 2500, // how long a "Copied" style toast stays up
@@ -145,6 +146,12 @@ export const APP_CONFIG = {
   // Feature flags (doc 06, section 7)
   AI_RERANK_ENABLED: false,
   CHEF_ENABLED: true,
+  // Voice input on Craving and Ask Chef: Whisper on Groq's free tier turns a short clip into text (P).
+  VOICE_ENABLED: true,
+  VOICE_MODEL: 'whisper-large-v3-turbo',
+  VOICE_MAX_SECONDS: 30,
+  VOICE_MAX_BYTES: 2_000_000,
+  VOICE_TIMEOUT_MS: 15000,
   // Admin sign-in by email and authenticator code: this many wrong codes inside the window locks that email (P).
   SIGN_IN_MAX_FAILS: 5,
   SIGN_IN_LOCK_MINUTES: 15,

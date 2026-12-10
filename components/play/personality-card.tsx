@@ -12,7 +12,7 @@ export async function PersonalityCard() {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block type-title-m">{t('title')}</span>
-        <span className="block type-caption text-ink-2">{t('body')}</span>
+        <span className="block type-body-m text-ink-2">{t('body')}</span>
       </span>
       <span className="grid size-9 shrink-0 place-items-center rounded-pill border-2 border-ink bg-palm">
         <span className="sr-only">{t('cta')}</span>
