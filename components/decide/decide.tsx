@@ -55,13 +55,11 @@ const activeFilters = (f: Filters) => [f.meal_time, f.plate_types.length, f.max_
 // shortcut: native pickers and <dialog> sheets; the motion of doc 10 (Kòkò thinking, M-19) comes with the M2 polish.
 export function Decide({
   greeting,
-  intro,
   house: catalogueHouse,
   promo,
   reelItems = [],
 }: {
   greeting: ReactNode;
-  intro: boolean;
   house: HouseOptions;
   promo?: ReactNode;
   reelItems?: ReelItem[];
@@ -84,9 +82,6 @@ export function Decide({
   const [slow, setSlow] = useState(false);
   const [failed, setFailed] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  useEffect(() => {
-    document.cookie = 'sw_typed=1; path=/; samesite=lax';
-  }, []);
   useEffect(() => {
     if (!notice) return;
     const id = setTimeout(() => setNotice(null), C.NOTICE_MS);
@@ -420,7 +415,7 @@ export function Decide({
       return (
         <span key={i} className="inline-flex items-center">
           <span
-            className="sw-ring relative inline-flex rounded-pill p-[3px] shadow-button focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus"
+            className="sw-ring relative inline-flex rounded-pill p-[3px] focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus"
             style={{ ['--sw-ring-delay' as string]: `${-i * 700}ms` }}
           >
             <span className="relative inline-flex min-h-[42px] items-center gap-0.5 rounded-pill bg-palm-100 px-2">
@@ -526,7 +521,7 @@ export function Decide({
 
       {!onPlates && (
         <>
-          <section className={`${intro ? 'sw-intro ' : ''}mt-2 flex flex-col rounded-xl border-2 border-ink bg-surface px-3.5 pb-3.5 pt-3 shadow-button`}>
+          <section className="sw-intro mt-2 flex flex-col rounded-xl border-2 border-ink bg-surface px-3.5 pb-3.5 pt-3 shadow-button">
             {greeting}
             <hr className="my-2 border-line" />
             {/* The amount and people pills sit in one no-wrap group, so they always share a line. */}
@@ -674,7 +669,7 @@ export function Decide({
         <div className="sticky bottom-[calc(4.125rem+max(env(safe-area-inset-bottom),0.5rem))] -mx-3.5 mt-auto bg-cream px-3.5 pb-1 pt-3.5 shadow-sheet">
           {!onPlates && needHouse && <p className="mb-1.5 text-center type-caption text-ink-2">{t('home.house.first')}</p>}
           {!onPlates && (
-            <div className="flex gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setCravingOpen(true)}
