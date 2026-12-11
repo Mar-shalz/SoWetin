@@ -18,7 +18,7 @@ export function swapSlot(
   const t = snap.templates.find((x) => x.key === current.plate.template);
   const slot = t?.slots.find((s) => s.key === slotKey);
   if (!t || !slot) return null;
-  const mealTime = templateMealTime(t, ctx) ?? ctx.mealTime;
+  const mealTime = templateMealTime(t, ctx, snap) ?? ctx.mealTime;
   const inSlot = current.plate.slots[slotKey] ?? [];
   const others = plateComponents(current.plate).filter((id) => !inSlot.includes(id));
   const limit = ctx.budget * (current.stretch ? 1 + cfg.STRETCH_PCT / 100 : 1);

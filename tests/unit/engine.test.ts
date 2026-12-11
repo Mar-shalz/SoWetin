@@ -113,6 +113,15 @@ describe('deck rules', () => {
     expect(deck.plates.length).toBeGreaterThan(0);
     expect(deck.plates.every((p) => p.plate.template === 'soup_swallow')).toBe(true);
   });
+  it('honours a named dish at 23:00 even when it is a lunch and dinner dish (Victor, 11 December 2026)', () => {
+    const { deck } = deal({
+      mealTime: 'late_night',
+      budget: 500000,
+      craving: { boostTags: [], avoidTags: [], plateTypes: [], include: ['jollof-rice'] },
+    });
+    expect(deck.plates.length).toBeGreaterThan(0);
+    for (const p of deck.plates) expect(plateComponents(p.plate)).toContain('jollof-rice');
+  });
 });
 
 describe('swap and Not this', () => {

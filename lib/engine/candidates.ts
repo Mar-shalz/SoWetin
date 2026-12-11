@@ -32,7 +32,11 @@ export function isForgotten(id: string, ctx: Context, cfg: Pick<AppConfig, 'FORG
 }
 
 // The meal time a template is filled for: the current one, or for a craving that names it, the first it allows (A-30).
-export function templateMealTime(t: Template, ctx: Context): MealTime | null {
+// A craving that names a dish gets it at any hour: the first time both the template and that dish allow (Victor, 11 December 2026).
+export function templateMealTime(t: Template, ctx: Context, snap: Snapshot): MealTime | null {
+  const named = (ctx.craving?.include ?? []).map((id) => snap.components.get(id)).filter((c) => !!c);
+  if (named.length)
+    return [ctx.mealTime, ...CRAVING_MEAL_ORDER].find((m) => t.mealTimes.includes(m) && named.some((c) => c.mealTimes.includes(m))) ?? null;
   if (t.mealTimes.includes(ctx.mealTime)) return ctx.mealTime;
   if (ctx.craving?.plateTypes.includes(t.key)) return CRAVING_MEAL_ORDER.find((m) => t.mealTimes.includes(m)) ?? null;
   return null;
@@ -47,7 +51,7 @@ export function generateCandidates(snap: Snapshot, ctx: Context, cfg: Cfg): Plat
   for (const t of snap.templates) {
     if (ctx.filters.plateTypes?.length && !ctx.filters.plateTypes.includes(t.key)) continue;
     if (ctx.craving?.plateTypes.length && !ctx.craving.plateTypes.includes(t.key)) continue;
-    const mealTime = templateMealTime(t, ctx);
+    const mealTime = templateMealTime(t, ctx, snap);
     if (!mealTime) continue;
     const checked = new Map<string, FilterResult>();
     const pass = (c: EngineComponent) => {
