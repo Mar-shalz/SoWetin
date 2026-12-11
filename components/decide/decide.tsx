@@ -55,11 +55,13 @@ const activeFilters = (f: Filters) => [f.meal_time, f.plate_types.length, f.max_
 // shortcut: native pickers and <dialog> sheets; the motion of doc 10 (Kòkò thinking, M-19) comes with the M2 polish.
 export function Decide({
   greeting,
+  intro,
   house: catalogueHouse,
   promo,
   reelItems = [],
 }: {
   greeting: ReactNode;
+  intro: boolean;
   house: HouseOptions;
   promo?: ReactNode;
   reelItems?: ReelItem[];
@@ -82,6 +84,9 @@ export function Decide({
   const [slow, setSlow] = useState(false);
   const [failed, setFailed] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  useEffect(() => {
+    document.cookie = 'sw_typed=1; path=/; samesite=lax';
+  }, []);
   useEffect(() => {
     if (!notice) return;
     const id = setTimeout(() => setNotice(null), C.NOTICE_MS);
@@ -521,7 +526,7 @@ export function Decide({
 
       {!onPlates && (
         <>
-          <section className="sw-intro mt-2 flex flex-col rounded-xl border-2 border-ink bg-surface px-3.5 pb-3.5 pt-3 shadow-button">
+          <section className={`${intro ? 'sw-intro ' : ''}mt-2 flex flex-col rounded-xl border-2 border-ink bg-surface px-3.5 pb-3.5 pt-3 shadow-button`}>
             {greeting}
             <hr className="my-2 border-line" />
             {/* The amount and people pills sit in one no-wrap group, so they always share a line. */}
@@ -673,7 +678,7 @@ export function Decide({
               <button
                 type="button"
                 onClick={() => setCravingOpen(true)}
-                className={`flex min-h-12 min-w-0 flex-1 basis-0 items-center justify-center gap-1.5 rounded-pill border-2 border-ink px-3.5 type-title-m ${craving ? 'bg-ugu-100 shadow-button' : 'bg-surface'}`}
+                className={`flex min-h-12 min-w-0 flex-1 basis-0 items-center justify-center gap-1.5 rounded-pill border-2 border-ink px-3.5 type-title-m shadow-button ${craving ? 'bg-ugu-100' : 'bg-surface'}`}
               >
                 <SparkleIcon size={18} />
                 {t('home.craving.button')}

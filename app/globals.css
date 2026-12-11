@@ -333,131 +333,131 @@ html[data-motion='reduced'] .sw-ring::before {
   animation: sw-fade 1ms linear both;
 }
 .sw-type > :nth-child(1) {
-  animation-delay: 200ms;
+  animation-delay: 300ms;
 }
 .sw-type > :nth-child(2) {
-  animation-delay: 245ms;
+  animation-delay: 390ms;
 }
 .sw-type > :nth-child(3) {
-  animation-delay: 290ms;
+  animation-delay: 480ms;
 }
 .sw-type > :nth-child(4) {
-  animation-delay: 335ms;
+  animation-delay: 570ms;
 }
 .sw-type > :nth-child(5) {
-  animation-delay: 380ms;
+  animation-delay: 660ms;
 }
 .sw-type > :nth-child(6) {
-  animation-delay: 425ms;
+  animation-delay: 750ms;
 }
 .sw-type > :nth-child(7) {
-  animation-delay: 470ms;
+  animation-delay: 840ms;
 }
 .sw-type > :nth-child(8) {
-  animation-delay: 515ms;
+  animation-delay: 930ms;
 }
 .sw-type > :nth-child(9) {
-  animation-delay: 560ms;
+  animation-delay: 1020ms;
 }
 .sw-type > :nth-child(10) {
-  animation-delay: 605ms;
+  animation-delay: 1110ms;
 }
 .sw-type > :nth-child(11) {
-  animation-delay: 650ms;
-}
-.sw-type > :nth-child(12) {
-  animation-delay: 695ms;
-}
-.sw-type > :nth-child(13) {
-  animation-delay: 740ms;
-}
-.sw-type > :nth-child(14) {
-  animation-delay: 785ms;
-}
-.sw-type > :nth-child(15) {
-  animation-delay: 830ms;
-}
-.sw-type > :nth-child(16) {
-  animation-delay: 875ms;
-}
-.sw-type > :nth-child(17) {
-  animation-delay: 920ms;
-}
-.sw-type > :nth-child(18) {
-  animation-delay: 965ms;
-}
-.sw-type > :nth-child(19) {
-  animation-delay: 1010ms;
-}
-.sw-type > :nth-child(20) {
-  animation-delay: 1055ms;
-}
-.sw-type > :nth-child(21) {
-  animation-delay: 1100ms;
-}
-.sw-type > :nth-child(22) {
-  animation-delay: 1145ms;
-}
-.sw-type > :nth-child(23) {
-  animation-delay: 1190ms;
-}
-.sw-type > :nth-child(24) {
-  animation-delay: 1235ms;
-}
-.sw-type > :nth-child(25) {
-  animation-delay: 1280ms;
-}
-.sw-type > :nth-child(26) {
-  animation-delay: 1325ms;
-}
-.sw-type > :nth-child(27) {
-  animation-delay: 1370ms;
-}
-.sw-type > :nth-child(28) {
-  animation-delay: 1415ms;
-}
-.sw-type > :nth-child(29) {
-  animation-delay: 1460ms;
-}
-.sw-type > :nth-child(30) {
-  animation-delay: 1505ms;
-}
-.sw-type > :nth-child(31) {
-  animation-delay: 1550ms;
-}
-.sw-type > :nth-child(32) {
-  animation-delay: 1595ms;
-}
-.sw-type > :nth-child(33) {
-  animation-delay: 1640ms;
-}
-.sw-type > :nth-child(34) {
-  animation-delay: 1685ms;
-}
-.sw-type > :nth-child(35) {
-  animation-delay: 1730ms;
-}
-.sw-type > :nth-child(36) {
-  animation-delay: 1775ms;
-}
-.sw-type > :nth-child(37) {
-  animation-delay: 1820ms;
-}
-.sw-type > :nth-child(38) {
-  animation-delay: 1865ms;
-}
-.sw-type > :nth-child(39) {
-  animation-delay: 1910ms;
-}
-.sw-type > :nth-child(40) {
-  animation-delay: 1955ms;
-}
-.sw-intro > :not(h1) {
-  animation: sw-enter var(--sw-duration-base) var(--ease-enter) both;
   animation-delay: 1200ms;
 }
+.sw-type > :nth-child(12) {
+  animation-delay: 1290ms;
+}
+.sw-type > :nth-child(13) {
+  animation-delay: 1380ms;
+}
+.sw-type > :nth-child(14) {
+  animation-delay: 1470ms;
+}
+.sw-type > :nth-child(15) {
+  animation-delay: 1560ms;
+}
+.sw-type > :nth-child(16) {
+  animation-delay: 1650ms;
+}
+.sw-type > :nth-child(17) {
+  animation-delay: 1740ms;
+}
+.sw-type > :nth-child(18) {
+  animation-delay: 1830ms;
+}
+.sw-type > :nth-child(19) {
+  animation-delay: 1920ms;
+}
+.sw-type > :nth-child(20) {
+  animation-delay: 2010ms;
+}
+.sw-type > :nth-child(21) {
+  animation-delay: 2100ms;
+}
+.sw-type > :nth-child(22) {
+  animation-delay: 2190ms;
+}
+.sw-type > :nth-child(23) {
+  animation-delay: 2280ms;
+}
+.sw-type > :nth-child(24) {
+  animation-delay: 2370ms;
+}
+.sw-type > :nth-child(25) {
+  animation-delay: 2460ms;
+}
+.sw-type > :nth-child(26) {
+  animation-delay: 2550ms;
+}
+.sw-type > :nth-child(27) {
+  animation-delay: 2640ms;
+}
+.sw-type > :nth-child(28) {
+  animation-delay: 2730ms;
+}
+.sw-type > :nth-child(29) {
+  animation-delay: 2820ms;
+}
+.sw-type > :nth-child(30) {
+  animation-delay: 2910ms;
+}
+.sw-type > :nth-child(31) {
+  animation-delay: 3000ms;
+}
+.sw-type > :nth-child(32) {
+  animation-delay: 3090ms;
+}
+.sw-type > :nth-child(33) {
+  animation-delay: 3180ms;
+}
+.sw-type > :nth-child(34) {
+  animation-delay: 3270ms;
+}
+.sw-type > :nth-child(35) {
+  animation-delay: 3360ms;
+}
+.sw-type > :nth-child(36) {
+  animation-delay: 3450ms;
+}
+.sw-type > :nth-child(37) {
+  animation-delay: 3540ms;
+}
+.sw-type > :nth-child(38) {
+  animation-delay: 3630ms;
+}
+.sw-type > :nth-child(39) {
+  animation-delay: 3720ms;
+}
+.sw-type > :nth-child(40) {
+  animation-delay: 3810ms;
+}
+.sw-intro > :not(h1) {
+  animation: sw-enter 700ms var(--ease-enter) both;
+  animation-delay: 2300ms;
+}
 .sw-intro > :last-child {
-  animation-delay: 1300ms;
+  animation-delay: 2500ms;
 }
 html[data-motion='reduced'] .sw-type > span,
 html[data-motion='reduced'] .sw-intro > :not(h1) {
