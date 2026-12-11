@@ -1,4 +1,3 @@
-import type React from 'react';
 import { getTranslations } from 'next-intl/server';
 import { Decide } from '@/components/decide/decide';
 import { BottomNav } from '@/components/nav/bottom-nav';
@@ -26,7 +25,7 @@ export default async function DecidePage() {
             {cut > 0 && <span className="mb-1.5 block type-title-m font-medium text-ink-2">{greeting.slice(0, cut + 1)}</span>}
             <span className="sw-type block type-display-l" aria-label={greeting.slice(cut + 1).trim()}>
               {[...greeting.slice(cut + 1).trim()].map((ch, i) => (
-                <span key={i} aria-hidden style={{ '--i': i } as React.CSSProperties}>
+                <span key={i} aria-hidden>
                   {ch}
                 </span>
               ))}

@@ -326,11 +326,131 @@ html[data-motion='reduced'] .sw-ring::before {
   }
 }
 
+/* Delays are listed per letter because the CSP blocks inline styles. */
 /* Home card on every load: the question writes itself one letter at a time, then the card's sentence rises in
    (Victor, 11 December 2026). Opacity and transform only. Reduced shows everything at once. */
 .sw-type > span {
   animation: sw-fade 1ms linear both;
-  animation-delay: calc(var(--i) * 45ms + 200ms);
+}
+.sw-type > :nth-child(1) {
+  animation-delay: 200ms;
+}
+.sw-type > :nth-child(2) {
+  animation-delay: 245ms;
+}
+.sw-type > :nth-child(3) {
+  animation-delay: 290ms;
+}
+.sw-type > :nth-child(4) {
+  animation-delay: 335ms;
+}
+.sw-type > :nth-child(5) {
+  animation-delay: 380ms;
+}
+.sw-type > :nth-child(6) {
+  animation-delay: 425ms;
+}
+.sw-type > :nth-child(7) {
+  animation-delay: 470ms;
+}
+.sw-type > :nth-child(8) {
+  animation-delay: 515ms;
+}
+.sw-type > :nth-child(9) {
+  animation-delay: 560ms;
+}
+.sw-type > :nth-child(10) {
+  animation-delay: 605ms;
+}
+.sw-type > :nth-child(11) {
+  animation-delay: 650ms;
+}
+.sw-type > :nth-child(12) {
+  animation-delay: 695ms;
+}
+.sw-type > :nth-child(13) {
+  animation-delay: 740ms;
+}
+.sw-type > :nth-child(14) {
+  animation-delay: 785ms;
+}
+.sw-type > :nth-child(15) {
+  animation-delay: 830ms;
+}
+.sw-type > :nth-child(16) {
+  animation-delay: 875ms;
+}
+.sw-type > :nth-child(17) {
+  animation-delay: 920ms;
+}
+.sw-type > :nth-child(18) {
+  animation-delay: 965ms;
+}
+.sw-type > :nth-child(19) {
+  animation-delay: 1010ms;
+}
+.sw-type > :nth-child(20) {
+  animation-delay: 1055ms;
+}
+.sw-type > :nth-child(21) {
+  animation-delay: 1100ms;
+}
+.sw-type > :nth-child(22) {
+  animation-delay: 1145ms;
+}
+.sw-type > :nth-child(23) {
+  animation-delay: 1190ms;
+}
+.sw-type > :nth-child(24) {
+  animation-delay: 1235ms;
+}
+.sw-type > :nth-child(25) {
+  animation-delay: 1280ms;
+}
+.sw-type > :nth-child(26) {
+  animation-delay: 1325ms;
+}
+.sw-type > :nth-child(27) {
+  animation-delay: 1370ms;
+}
+.sw-type > :nth-child(28) {
+  animation-delay: 1415ms;
+}
+.sw-type > :nth-child(29) {
+  animation-delay: 1460ms;
+}
+.sw-type > :nth-child(30) {
+  animation-delay: 1505ms;
+}
+.sw-type > :nth-child(31) {
+  animation-delay: 1550ms;
+}
+.sw-type > :nth-child(32) {
+  animation-delay: 1595ms;
+}
+.sw-type > :nth-child(33) {
+  animation-delay: 1640ms;
+}
+.sw-type > :nth-child(34) {
+  animation-delay: 1685ms;
+}
+.sw-type > :nth-child(35) {
+  animation-delay: 1730ms;
+}
+.sw-type > :nth-child(36) {
+  animation-delay: 1775ms;
+}
+.sw-type > :nth-child(37) {
+  animation-delay: 1820ms;
+}
+.sw-type > :nth-child(38) {
+  animation-delay: 1865ms;
+}
+.sw-type > :nth-child(39) {
+  animation-delay: 1910ms;
+}
+.sw-type > :nth-child(40) {
+  animation-delay: 1955ms;
 }
 .sw-intro > :not(h1) {
   animation: sw-enter var(--sw-duration-base) var(--ease-enter) both;
