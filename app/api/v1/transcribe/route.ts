@@ -22,8 +22,9 @@ export async function POST(request: Request) {
   body.set('response_format', 'json');
   // English only (Victor, 10 December 2026): no Pidgin or other languages from the mic.
   body.set('language', 'en');
-  // Names Whisper often misspells, so a Lagos craving comes back the way people write it.
-  body.set('prompt', 'Nigerian food: jollof, egusi, efo riro, amala, ewedu, eba, garri, suya, puff-puff, moi moi, akara, ofada, abeg, wetin, chop.');
+  body.set('temperature', '0');
+  // An English sentence in the style we expect, with the dish names Whisper often misspells (Victor, 11 December 2026).
+  body.set('prompt', 'I want jollof rice and fried plantain. Maybe egusi soup with pounded yam, efo riro and amala, or beans and bread.');
   const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
     method: 'POST',
     headers: { authorization: `Bearer ${key}` },

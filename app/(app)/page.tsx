@@ -22,8 +22,8 @@ export default async function DecidePage() {
         reelItems={cat ? [...cat.display.values()].slice(0, C.REEL_NAMES_MAX).map((d) => ({ name: d.name, picture: pictureUrl(d.picture) })) : []}
         greeting={
           <h1>
-            {cut > 0 && <span className="block type-body-l text-ink-2">{greeting.slice(0, cut + 1)}</span>}
-            <span className="block type-title-l">{greeting.slice(cut + 1).trim()}</span>
+            {cut > 0 && <span className="mb-1.5 block type-title-m font-medium text-ink-2">{greeting.slice(0, cut + 1)}</span>}
+            <span className="block type-display-l">{greeting.slice(cut + 1).trim()}</span>
           </h1>
         }
       />

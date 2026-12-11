@@ -9,7 +9,6 @@ import { setLanguage } from '@/app/(app)/actions';
 import { CloseIcon, SearchIcon } from '@/components/ui/icons';
 import type { Craving } from '@/lib/ai/craving';
 import { APP_CONFIG as C } from '@/lib/config/app.config';
-import { formatNaira } from '@/lib/i18n/money';
 
 export type CravingReply = { craving: Craving; source: 'ai' | 'prepass'; labels: Record<string, string> };
 // The craving in play, and what the sentence said before it changed money, people or mode, so × can put them back.
@@ -32,7 +31,6 @@ export function chipsOf(a: ActiveCraving, t: T): Chip[] {
   const name = (id: string) => labels[id] ?? id;
   const tag = (k: string) => (t.has(`tag.${k}`) ? t(`tag.${k}`) : k.replace(/_/g, ' '));
   const out: Chip[] = [];
-  if (c.budget_ngn) out.push({ id: 'budget_ngn', label: formatNaira(clampBudget(c.budget_ngn)) });
   if (c.people) out.push({ id: 'people', label: t('home.sentence.people', { count: clampPeople(c.people) }) });
   if (c.mode) out.push({ id: 'mode', label: t(`craving.clarify.${c.mode}`) });
   if (c.meal_time) out.push({ id: 'meal_time', label: t(`filters.meals.${c.meal_time}`) });

@@ -8,7 +8,7 @@ import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { CravingChips, CravingSheet, chipsOf, clampBudget, clampPeople, withoutChip, type ActiveCraving, type CravingReply } from '@/components/decide/craving';
+import { CravingChips, CravingSheet, chipsOf, clampPeople, withoutChip, type ActiveCraving, type CravingReply } from '@/components/decide/craving';
 import { PriceSheet } from '@/components/decide/price-sheet';
 import { OutsideCard } from '@/components/decide/outside-card';
 import type { OutsideRecipe } from '@/lib/ai/outside';
@@ -128,8 +128,8 @@ export function Decide({
     const c = (o.craving === undefined ? craving : o.craving)?.c;
     const named = c && [c.boost_tags, c.avoid_tags, c.plate_types, c.include_components, c.exclude_components].some((a) => a.length);
     return {
-      // A craving names the food, so the sentence's amount stops limiting it; the cards say what it costs (Victor, 10 December 2026).
-      budget_ngn: o.budget ?? (named && !c.budget_ngn ? C.BUDGET_MAX : budget),
+      // A craving never limits by price, not even an amount said in it; the cards say what it costs (Victor, 11 December 2026).
+      budget_ngn: o.budget ?? (c ? C.BUDGET_MAX : budget),
       people: o.people ?? people,
       mode: o.mode ?? mode,
       meal_time: c?.meal_time ?? meal_time,
@@ -273,7 +273,9 @@ export function Decide({
     toPlates();
     setCravingRuns(cravingRuns + 1);
     setCravingNote('thinking');
-    const r = await post<CravingReply>('/api/v1/craving', { text, budget_ngn: budget, people, mode, meal_time: filters.meal_time });
+    const started = Date.now();
+    const r = await post<CravingReply>('/api/v1/craving', { text, people, mode, meal_time: filters.meal_time });
+    await wait(Math.max(0, C.CRAVING_THINKING_MIN_MS - (Date.now() - started)));
     setCravingNote(null);
     setOutside(null);
     if (!r) return;
@@ -295,11 +297,11 @@ export function Decide({
     }
     const next: ActiveCraving = { c, labels: r.labels, source: r.source, before };
     const o = {
-      budget: c.budget_ngn ? clampBudget(c.budget_ngn) : undefined,
+      budget: undefined,
       people: c.people ? clampPeople(c.people) : before.people,
       mode: c.mode ?? before.mode,
     };
-    setBudget(o.budget ?? before.budget);
+    setBudget(before.budget);
     setPeople(o.people);
     setMode(o.mode);
     const understood = chipsOf(next, t).length > 0;
@@ -659,10 +661,12 @@ export function Decide({
       </p>
       {!onPlates && promo && <div className="mt-3.5">{promo}</div>}
 
+      {/* On the plates screen this keeps the bottom bar at the bottom while a short answer loads (Victor, 11 December 2026). */}
+      {onPlates && <div aria-hidden className="mt-auto" />}
       {/* Bottom offset is the nav's real height (tabs, top padding, safe area), so nothing hides under it. */}
       {/* The plates screen has no bottom bar: Pick for me sits at the top (Victor, 10 December 2026). */}
       {!onPlates && (
-        <div className="sticky bottom-[calc(4.125rem+max(env(safe-area-inset-bottom),0.5rem))] -mx-3.5 mt-auto bg-cream px-3.5 pb-1 pt-2 shadow-sheet">
+        <div className="sticky bottom-[calc(4.125rem+max(env(safe-area-inset-bottom),0.5rem))] -mx-3.5 mt-auto bg-cream px-3.5 pb-1 pt-3.5 shadow-sheet">
           {!onPlates && needHouse && <p className="mb-1.5 text-center type-caption text-ink-2">{t('home.house.first')}</p>}
           {!onPlates && (
             <div className="flex gap-2">
@@ -1319,7 +1323,7 @@ function Tile({
       <button
         type="button"
         onClick={onOpen}
-        className={`flex h-full min-h-24 w-full items-center justify-center rounded-lg border-2 border-ink p-3 text-left shadow-button ${on ? 'bg-ugu-100' : 'bg-surface'}`}
+        className={`flex h-full min-h-24 w-full items-center justify-start rounded-lg border-2 border-ink p-3 text-left shadow-button ${on ? 'bg-ugu-100' : 'bg-surface'}`}
       >
         <span className="flex max-w-full items-center gap-2.5">
           <span className="grid size-11 shrink-0 place-items-center rounded-pill border-2 border-ink bg-egusi">{icon}</span>
