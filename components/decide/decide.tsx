@@ -521,11 +521,11 @@ export function Decide({
 
       {!onPlates && (
         <>
-          <section className="sw-intro mt-2 flex flex-col rounded-xl border-2 border-ink bg-surface px-3.5 pb-3.5 pt-3 shadow-button">
+          <section className="sw-intro mt-2 flex flex-col rounded-xl border-2 border-ink bg-surface px-3.5 pb-3 pt-3 shadow-button">
             {greeting}
             <hr className="my-2 border-line" />
             {/* The amount and people pills sit in one no-wrap group, so they always share a line. */}
-            <p className="flex flex-wrap items-center gap-x-1 gap-y-3.5 type-title-m">
+            <p className="flex flex-wrap items-center gap-x-1 gap-y-2 type-title-m">
               {nodes[0]}
               <span className="inline-flex items-center gap-x-1.5 whitespace-nowrap">{nodes.slice(1, 4)}</span>
               {nodes.slice(4)}
@@ -534,7 +534,7 @@ export function Decide({
 
           {/* What's at home, full width. The craving moved to a button beside Show me 3 (Victor, 10 December 2026). */}
           {cooking && (
-            <div className="mt-3.5">
+            <div className="mt-2.5">
               <Tile
                 icon={<HouseIcon size={24} />}
                 title={t('house.title')}
@@ -659,14 +659,14 @@ export function Decide({
       >
         {notice}
       </p>
-      {!onPlates && promo && <div className="mt-3.5">{promo}</div>}
+      {!onPlates && promo && <div className="mt-2.5">{promo}</div>}
 
       {/* On the plates screen this keeps the bottom bar at the bottom while a short answer loads (Victor, 11 December 2026). */}
       {onPlates && <div aria-hidden className="mt-auto" />}
       {/* Bottom offset is the nav's real height (tabs, top padding, safe area), so nothing hides under it. */}
       {/* The plates screen has no bottom bar: Pick for me sits at the top (Victor, 10 December 2026). */}
       {!onPlates && (
-        <div className="sticky bottom-[calc(4.125rem+max(env(safe-area-inset-bottom),0.5rem))] -mx-3.5 mt-auto bg-cream px-3.5 pb-1 pt-3.5 shadow-sheet">
+        <div className="sticky bottom-[calc(4.125rem+max(env(safe-area-inset-bottom),0.5rem))] -mx-3.5 mt-auto bg-cream px-3.5 pb-1 pt-2.5 shadow-sheet">
           {!onPlates && needHouse && <p className="mb-1.5 text-center type-caption text-ink-2">{t('home.house.first')}</p>}
           {!onPlates && (
             <div className="grid grid-cols-2 gap-2">
@@ -1327,7 +1327,7 @@ function Tile({
       <button
         type="button"
         onClick={onOpen}
-        className={`flex h-full min-h-24 w-full items-center justify-start rounded-lg border-2 border-ink p-3 text-left shadow-button ${on ? 'bg-ugu-100' : 'bg-surface'}`}
+        className={`flex h-full min-h-20 w-full items-center justify-start rounded-lg border-2 border-ink p-3 text-left shadow-button ${on ? 'bg-ugu-100' : 'bg-surface'}`}
       >
         <span className="flex max-w-full items-center gap-2.5">
           <span className="grid size-11 shrink-0 place-items-center rounded-pill border-2 border-ink bg-egusi">{icon}</span>
