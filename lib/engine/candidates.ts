@@ -31,15 +31,12 @@ export function isForgotten(id: string, ctx: Context, cfg: Pick<AppConfig, 'FORG
   return !!last && daysBetween(last.slice(0, 10), ctx.now.slice(0, 10)) > cfg.FORGOTTEN_AFTER_DAYS;
 }
 
-// The meal time a template is filled for: the current one, or for a craving that names it, the first it allows (A-30).
-// A craving that names a dish gets it at any hour: the first time both the template and that dish allow (Victor, 11 December 2026).
+// The meal time a template is filled for: the current one, or for a craving, the first one it allows (A-30). A craving is
+// never held to the clock, and one that names a dish takes a time that dish allows too (Victor, 11 December 2026).
 export function templateMealTime(t: Template, ctx: Context, snap: Snapshot): MealTime | null {
-  const named = (ctx.craving?.include ?? []).map((id) => snap.components.get(id)).filter((c) => !!c);
-  if (named.length)
-    return [ctx.mealTime, ...CRAVING_MEAL_ORDER].find((m) => t.mealTimes.includes(m) && named.some((c) => c.mealTimes.includes(m))) ?? null;
-  if (t.mealTimes.includes(ctx.mealTime)) return ctx.mealTime;
-  if (ctx.craving?.plateTypes.includes(t.key)) return CRAVING_MEAL_ORDER.find((m) => t.mealTimes.includes(m)) ?? null;
-  return null;
+  if (!ctx.craving) return t.mealTimes.includes(ctx.mealTime) ? ctx.mealTime : null;
+  const named = (ctx.craving.include ?? []).map((id) => snap.components.get(id)).filter((c) => !!c);
+  return [ctx.mealTime, ...CRAVING_MEAL_ORDER].find((m) => t.mealTimes.includes(m) && (!named.length || named.some((c) => c.mealTimes.includes(m)))) ?? null;
 }
 
 const fits = (c: EngineComponent, slot: Slot) => c.types.some((t) => slot.types.includes(t));

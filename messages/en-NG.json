@@ -86,7 +86,8 @@
       "badge": "Not on our menu yet",
       "note": "AI wrote this recipe. Our cooks haven't checked it, and there's no price because we don't have market prices for it yet.",
       "allergy": "If you have a food allergy, check every ingredient yourself before you cook.",
-      "ingredients": "What you need"
+      "ingredients": "What you need",
+      "youtube": "Search YouTube for how to cook it"
     }
   },
   "plate": {

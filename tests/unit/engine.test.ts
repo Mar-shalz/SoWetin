@@ -122,6 +122,11 @@ describe('deck rules', () => {
     expect(deck.plates.length).toBeGreaterThan(0);
     for (const p of deck.plates) expect(plateComponents(p.plate)).toContain('jollof-rice');
   });
+  it('a craving is never held to the clock: a comfort craving at 23:00 still reaches dinner-only plates (Victor, 11 December 2026)', () => {
+    const ctx = ctxOf({ mealTime: 'late_night', budget: 500000, craving: { boostTags: ['comfort'], avoidTags: [], plateTypes: [] } });
+    const templates = new Set(generateCandidates(SNAP, ctx, CFG).map((p) => p.template));
+    expect(templates.has('soup_swallow')).toBe(true);
+  });
 });
 
 describe('swap and Not this', () => {

@@ -49,6 +49,16 @@ export function OutsideCard({ recipe }: { recipe: OutsideRecipe }) {
           </ul>
         </>
       )}
+      {/* A YouTube search for the dish, never a video we chose: we haven't checked this dish (Victor, 11 December 2026). */}
+      <a
+        href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${recipe.name} recipe`)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-3.5 flex min-h-12 items-center justify-center rounded-pill border-2 border-ink bg-surface px-3.5 type-label shadow-button"
+      >
+        {t('craving.outside.youtube')}
+      </a>
+      <p className="mt-1.5 type-caption text-ink-2">{t('videos.note.line')}</p>
     </article>
   );
 }

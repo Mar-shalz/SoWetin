@@ -809,17 +809,20 @@ function Results({
       ) : (
         <div>
           <h1 className="type-title-l">{t(result.plates.length > 1 ? 'plate.title.deck' : 'plate.title.single')}</h1>
-          <p className="mt-0.5 type-caption text-ink-2">
-            {t('plate.basis._', { budget: formatNaira(budget), people: peopleLabel })}
-            {inKitchen && ` · ${t('plate.basis.house')}`} ·{' '}
-            <button
-              type="button"
-              onClick={onChange}
-              className="relative type-caption underline after:absolute after:-inset-x-2 after:-inset-y-3.5 after:content-['']"
-            >
-              {t('plate.basis.change')}
-            </button>
-          </p>
+          {/* A craving isn't picked by the amount, so the amount line stays off (Victor, 11 December 2026). */}
+          {!craving && (
+            <p className="mt-0.5 type-caption text-ink-2">
+              {t('plate.basis._', { budget: formatNaira(budget), people: peopleLabel })}
+              {inKitchen && ` · ${t('plate.basis.house')}`} ·{' '}
+              <button
+                type="button"
+                onClick={onChange}
+                className="relative type-caption underline after:absolute after:-inset-x-2 after:-inset-y-3.5 after:content-['']"
+              >
+                {t('plate.basis.change')}
+              </button>
+            </p>
+          )}
         </div>
       )}
       {(() => {
@@ -1123,9 +1126,10 @@ function HouseSheet({ options, kitchen, onShow, onNothing }: { options: HouseOpt
         <CloseButton label={t('close')} />
       </div>
       <p className="text-ink-2">{t('subtitle')}</p>
-      <fieldset className="mt-3.5 rounded-lg border-2 border-ink-3 bg-cream p-3">
-        <legend className="float-left w-full border-b border-ink-3 pb-2 type-title-m">{t('group.foodstuff')}</legend>
-        <div className="clear-left flex flex-wrap gap-2 pt-2.5">
+      {/* Every section folds and opens like Kitchen basics (Victor, 11 December 2026). */}
+      <details open className="mt-3.5 rounded-lg border-2 border-ink-3 bg-cream p-3">
+        <summary className="min-h-12 cursor-pointer content-center type-title-m">{t('group.foodstuff')}</summary>
+        <div className="mt-2 flex flex-wrap gap-2">
           {items(allFood ? options.foodstuff : options.foodstuff.slice(0, FOODSTUFF_SHOWN), 'foodstuff')}
           {!allFood && options.foodstuff.length > FOODSTUFF_SHOWN && (
             <button type="button" onClick={() => setAllFood(true)} className="min-h-12 px-3 type-label underline">
@@ -1133,11 +1137,11 @@ function HouseSheet({ options, kitchen, onShow, onNothing }: { options: HouseOpt
             </button>
           )}
         </div>
-      </fieldset>
+      </details>
       {!!options.cooked.length && (
-        <fieldset className="mt-3.5 rounded-lg border-2 border-ink-3 bg-cream p-3">
-          <legend className="float-left w-full border-b border-ink-3 pb-2 type-title-m">{t('group.cooked')}</legend>
-          <div className="clear-left flex flex-wrap gap-2 pt-2.5">
+        <details open className="mt-3.5 rounded-lg border-2 border-ink-3 bg-cream p-3">
+          <summary className="min-h-12 cursor-pointer content-center type-title-m">{t('group.cooked')}</summary>
+          <div className="mt-2 flex flex-wrap gap-2">
             {options.cooked.map((c) => {
               const have = kitchen.cooked.find((k) => k.id === c.id);
               return (
@@ -1148,7 +1152,7 @@ function HouseSheet({ options, kitchen, onShow, onNothing }: { options: HouseOpt
               );
             })}
           </div>
-        </fieldset>
+        </details>
       )}
       <details open={basicsOpen} className="mt-3.5 rounded-lg border-2 border-ink-3 bg-cream p-3">
         <summary className="min-h-12 cursor-pointer content-center type-title-m">
