@@ -521,7 +521,7 @@ export function Decide({
 
       {!onPlates && (
         <>
-          <section className="mt-2 flex flex-col rounded-xl border-2 border-ink bg-surface px-3.5 pb-3.5 pt-3 shadow-button">
+          <section className="sw-intro mt-2 flex flex-col rounded-xl border-2 border-ink bg-surface px-3.5 pb-3.5 pt-3 shadow-button">
             {greeting}
             <hr className="my-2 border-line" />
             {/* The amount and people pills sit in one no-wrap group, so they always share a line. */}
@@ -673,7 +673,7 @@ export function Decide({
               <button
                 type="button"
                 onClick={() => setCravingOpen(true)}
-                className={`flex min-h-12 flex-1 basis-0 items-center justify-center gap-1.5 rounded-pill border-2 border-ink px-3.5 type-title-m shadow-button ${craving ? 'bg-ugu-100' : 'bg-surface'}`}
+                className={`flex min-h-12 min-w-0 flex-1 basis-0 items-center justify-center gap-1.5 rounded-pill border-2 border-ink px-3.5 type-title-m ${craving ? 'bg-ugu-100 shadow-button' : 'bg-surface'}`}
               >
                 <SparkleIcon size={18} />
                 {t('home.craving.button')}
@@ -682,7 +682,7 @@ export function Decide({
                 type="button"
                 disabled={busy}
                 onClick={() => (needHouse ? openHouse() : pick(C.DECK_SIZE))}
-                className={`flex min-h-12 flex-1 basis-0 items-center justify-center rounded-pill border-2 type-title-m disabled:opacity-60 ${needHouse ? 'border-ink-3 bg-sunken text-ink-3' : 'border-ink bg-palm shadow-button'}`}
+                className={`flex min-h-12 min-w-0 flex-1 basis-0 items-center justify-center rounded-pill border-2 type-title-m border-ink bg-palm shadow-button disabled:opacity-60`}
               >
                 {t('home.cta.show3')}
               </button>

@@ -325,3 +325,27 @@ html[data-motion='reduced'] .sw-ring::before {
     opacity: 0;
   }
 }
+
+/* Home card on every load: the question writes itself one letter at a time, then the card's sentence rises in
+   (Victor, 11 December 2026). Opacity and transform only. Reduced shows everything at once. */
+.sw-type > span {
+  animation: sw-fade 1ms linear both;
+  animation-delay: calc(var(--i) * 45ms + 200ms);
+}
+.sw-intro > :not(h1) {
+  animation: sw-enter var(--sw-duration-base) var(--ease-enter) both;
+  animation-delay: 1200ms;
+}
+.sw-intro > :last-child {
+  animation-delay: 1300ms;
+}
+html[data-motion='reduced'] .sw-type > span,
+html[data-motion='reduced'] .sw-intro > :not(h1) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion]) .sw-type > span,
+  html:not([data-motion]) .sw-intro > :not(h1) {
+    animation: none;
+  }
+}
