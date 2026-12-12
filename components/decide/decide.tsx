@@ -415,7 +415,7 @@ export function Decide({
       return (
         <span key={i} className="inline-flex items-center">
           <span
-            className="sw-ring relative inline-flex rounded-pill p-[3px] focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus"
+            className="sw-ring relative inline-flex rounded-pill p-1 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus"
             style={{ ['--sw-ring-delay' as string]: `${-i * 700}ms` }}
           >
             <span className="relative inline-flex min-h-[42px] items-center gap-0.5 rounded-pill bg-palm-100 px-2">
@@ -1328,7 +1328,7 @@ function Tile({
       <button
         type="button"
         onClick={onOpen}
-        className={`flex h-full min-h-16 w-full items-center justify-start rounded-lg border-2 border-ink p-3 text-left shadow-button ${on ? 'bg-ugu-100' : 'bg-surface'}`}
+        className={`flex h-full min-h-18 w-full items-center justify-start rounded-lg border-2 border-ink p-3 text-left shadow-button ${on ? 'bg-ugu-100' : 'bg-surface'}`}
       >
         <span className="flex max-w-full items-center gap-2.5">
           <span className="grid size-11 shrink-0 place-items-center rounded-pill border-2 border-ink bg-egusi">{icon}</span>
