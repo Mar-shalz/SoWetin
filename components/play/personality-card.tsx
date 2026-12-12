@@ -6,7 +6,7 @@ import { ChevronIcon, LogoMark } from '@/components/ui/icons';
 export async function PersonalityCard() {
   const t = await getTranslations('persona.entry');
   return (
-    <Link href="/play" className="flex items-center gap-3 rounded-lg border-2 border-ink bg-egusi-100 px-3 py-3 shadow-button">
+    <Link href="/play" className="flex items-center gap-2.5 rounded-lg border-2 border-ink bg-egusi-100 px-3 py-3 shadow-button">
       <span className="grid size-11 shrink-0 place-items-center rounded-pill border-2 border-ink bg-surface">
         <LogoMark size={26} />
       </span>
