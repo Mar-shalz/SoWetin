@@ -65,7 +65,7 @@ export function Decide({
   reelItems?: ReelItem[];
 }) {
   const t = useTranslations();
-  // Everyday names for a few house items, from copy (Victor, 10 December 2026: "Ordinary rice", not "Local rice (parboiled)").
+  // Everyday names for a few house items, from copy (Victor, 10 December 2026: "Rice", not "Local rice (parboiled)").
   const house = useMemo(() => {
     const name = (i: { id: string; name: string }) => (t.has(`house.names.${i.id}`) ? { ...i, name: t(`house.names.${i.id}`) } : i);
     return { ...catalogueHouse, foodstuff: catalogueHouse.foodstuff.map(name) };
@@ -605,27 +605,6 @@ export function Decide({
           {cravingNote === 'fallback' && <p className="text-ink-2">{t('craving.fallback')}</p>}
           {outside === 'loading' && <Thinking text={t('craving.outside.looking')} />}
           {outside && outside !== 'loading' && !result && <OutsideCard recipe={outside} />}
-          {craving && (
-            <div className="flex items-center gap-1 self-start rounded-pill border-2 border-ink bg-palm-100 pl-3.5">
-              <button type="button" onClick={() => setCravingOpen(true)} className="min-h-12 type-label">
-                “{cravingText}”
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  clearCraving();
-                  back();
-                }}
-                aria-label={t('craving.clear')}
-                className="grid size-12 place-items-center rounded-pill"
-              >
-                <CloseIcon size={18} />
-              </button>
-            </div>
-          )}
-          {craving && (
-            <CravingChips key={cravingRuns} active={craving} cooking={cooking} have={have} onRemove={removeChip} onMode={cravingMode} onAddHouse={addHouse} />
-          )}
           {result && !reel && cooking && nothingHome && !listed.length && (
             <p className="type-caption text-ink-2">
               {t('home.house.nothing.note')}
@@ -649,6 +628,28 @@ export function Decide({
               onWithout={withoutCraving}
               onChange={back}
             />
+          )}
+          {/* After a craving the plate leads, then what was asked and its chips (Victor, 12 December 2026). */}
+          {craving && (
+            <div className="flex items-center gap-1 self-start rounded-pill border-2 border-ink bg-palm-100 pl-3.5">
+              <button type="button" onClick={() => setCravingOpen(true)} className="min-h-12 type-label">
+                “{cravingText}”
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  clearCraving();
+                  back();
+                }}
+                aria-label={t('craving.clear')}
+                className="grid size-12 place-items-center rounded-pill"
+              >
+                <CloseIcon size={18} />
+              </button>
+            </div>
+          )}
+          {craving && (
+            <CravingChips key={cravingRuns} active={craving} cooking={cooking} have={have} onRemove={removeChip} onMode={cravingMode} onAddHouse={addHouse} />
           )}
         </section>
       )}

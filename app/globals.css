@@ -291,19 +291,19 @@ html[data-motion='reduced'] .sw-pop {
   background: var(--color-palm-100);
 }
 
-/* Answer pills on Decide (Victor, 10 December 2026): a bright arc runs round each pill's ink ring, one after another.
+/* Answer pills on Decide (Victor, 10 December 2026): bright colours run all the way round each pill's ring, no black (Victor, 12 December 2026), one after another.
    The arc is a spinning layer behind the pill, so only transform animates (doc 12). Still in Reduced. */
 .sw-ring {
   overflow: hidden;
   isolation: isolate;
-  background: var(--color-ink);
+  background: var(--color-egusi);
 }
 .sw-ring::before {
   content: '';
   position: absolute;
   inset: -150%;
   z-index: -1;
-  background: conic-gradient(from 0deg, transparent 0 45%, var(--color-egusi) 58%, var(--color-palm) 75%, var(--color-scotch) 88%, transparent 97%);
+  background: conic-gradient(from 0deg, var(--color-egusi), var(--color-palm), var(--color-scotch), var(--color-egusi));
   animation: sw-ring-spin 2800ms linear infinite;
   animation-delay: var(--sw-ring-delay, 0ms);
 }
