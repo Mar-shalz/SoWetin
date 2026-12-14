@@ -415,8 +415,7 @@ export function Decide({
       return (
         <span key={i} className="inline-flex items-center">
           <span
-            className="sw-ring relative inline-flex rounded-pill p-1 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus"
-            style={{ ['--sw-ring-delay' as string]: `${-i * 700}ms` }}
+            className={`sw-ring ${['', 'sw-ring-1', 'sw-ring-2'][i % 3]} relative inline-flex rounded-pill p-1 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus`}
           >
             <span className="relative inline-flex min-h-[42px] items-center gap-0.5 rounded-pill bg-palm-100 px-2">
               {/* Keyed by the value, so a new answer pops in (M-03). */}
@@ -534,7 +533,7 @@ export function Decide({
 
           {/* What's at home, full width. The craving moved to a button beside Show me 3 (Victor, 10 December 2026). */}
           {cooking && (
-            <div className="mt-2">
+            <div className="mt-1.5">
               <Tile
                 icon={<HouseIcon size={24} />}
                 title={t('house.title')}
@@ -660,7 +659,7 @@ export function Decide({
       >
         {notice}
       </p>
-      {!onPlates && promo && <div className="mt-2">{promo}</div>}
+      {!onPlates && promo && <div className="mt-1.5">{promo}</div>}
 
       {/* On the plates screen this keeps the bottom bar at the bottom while a short answer loads (Victor, 11 December 2026). */}
       {onPlates && <div aria-hidden className="mt-auto" />}
@@ -1328,7 +1327,7 @@ function Tile({
       <button
         type="button"
         onClick={onOpen}
-        className={`flex h-full min-h-18 w-full items-center justify-start rounded-lg border-2 border-ink p-3 text-left shadow-button ${on ? 'bg-ugu-100' : 'bg-surface'}`}
+        className={`flex h-full min-h-21 w-full items-center justify-start rounded-lg border-2 border-ink p-3 text-left shadow-button ${on ? 'bg-ugu-100' : 'bg-surface'}`}
       >
         <span className="flex max-w-full items-center gap-2.5">
           <span className="grid size-11 shrink-0 place-items-center rounded-pill border-2 border-ink bg-egusi">{icon}</span>

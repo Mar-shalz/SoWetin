@@ -296,16 +296,32 @@ html[data-motion='reduced'] .sw-pop {
 .sw-ring {
   overflow: hidden;
   isolation: isolate;
-  background: var(--color-palm);
+  /* A soft orange track, so the moving light has something to run along without any black. */
+  background: color-mix(in srgb, var(--color-palm) 28%, var(--color-surface));
 }
 .sw-ring::before {
   content: '';
   position: absolute;
   inset: -150%;
   z-index: -1;
-  background: conic-gradient(from 0deg, var(--color-palm), var(--color-scotch), var(--color-ugu), var(--color-palm-600), var(--color-palm));
-  animation: sw-ring-spin 2800ms linear infinite;
+  /* One bright comet: a short tail fading into a hot head (Victor, 14 December 2026). */
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 62%,
+    var(--color-egusi) 74%,
+    var(--color-palm) 86%,
+    var(--color-scotch) 96%,
+    transparent 96.5%
+  );
+  animation: sw-ring-spin 2200ms linear infinite;
   animation-delay: var(--sw-ring-delay, 0ms);
+}
+/* Each pill's light starts a third of a lap behind the one before. Classes, because the CSP blocks inline styles. */
+.sw-ring-1 {
+  --sw-ring-delay: -733ms;
+}
+.sw-ring-2 {
+  --sw-ring-delay: -1466ms;
 }
 @keyframes sw-ring-spin {
   to {
@@ -313,7 +329,7 @@ html[data-motion='reduced'] .sw-pop {
   }
 }
 html[data-motion='lite'] .sw-ring::before {
-  animation-duration: 4200ms;
+  animation-duration: 3300ms;
 }
 html[data-motion='reduced'] .sw-ring::before {
   animation: none;
