@@ -297,7 +297,7 @@ html[data-motion='reduced'] .sw-pop {
   overflow: hidden;
   isolation: isolate;
   /* A soft orange track, so the moving light has something to run along without any black. */
-  background: color-mix(in srgb, var(--color-palm) 28%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-palm) 45%, var(--color-surface));
 }
 .sw-ring::before {
   content: '';
