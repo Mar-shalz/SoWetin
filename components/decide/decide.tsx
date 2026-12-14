@@ -417,7 +417,7 @@ export function Decide({
           <span
             className={`sw-ring ${['', 'sw-ring-1', 'sw-ring-2'][i % 3]} relative inline-flex rounded-pill p-1 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus`}
           >
-            <span className="relative inline-flex min-h-[42px] items-center gap-0.5 rounded-pill bg-palm-100 px-2">
+            <span className="relative inline-flex min-h-10 items-center gap-0.5 rounded-pill bg-palm-100 px-2">
               {/* Keyed by the value, so a new answer pops in (M-03). */}
               <span key={a.value} className="sw-pop">
                 {a.label}
@@ -520,11 +520,11 @@ export function Decide({
 
       {!onPlates && (
         <>
-          <section className="sw-intro mt-2 flex flex-col rounded-xl border-2 border-ink bg-surface px-3.5 pb-3 pt-3 shadow-button">
+          <section className="sw-intro mt-2 flex flex-col rounded-xl border-2 border-ink bg-surface px-3.5 pb-2.5 pt-2.5 shadow-button">
             {greeting}
-            <hr className="my-2 border-line" />
+            <hr className="my-1.5 border-t-2 border-ink-3" />
             {/* The amount and people pills sit in one no-wrap group, so they always share a line. */}
-            <p className="flex flex-wrap items-center gap-x-1 gap-y-2 type-title-m">
+            <p className="flex flex-wrap items-center gap-x-1 gap-y-1.5 type-title-m">
               {nodes[0]}
               <span className="inline-flex items-center gap-x-1.5 whitespace-nowrap">{nodes.slice(1, 4)}</span>
               {nodes.slice(4)}
@@ -533,7 +533,7 @@ export function Decide({
 
           {/* What's at home, full width. The craving moved to a button beside Show me 3 (Victor, 10 December 2026). */}
           {cooking && (
-            <div className="mt-1.5">
+            <div className="mt-3">
               <Tile
                 icon={<HouseIcon size={24} />}
                 title={t('house.title')}
@@ -659,7 +659,7 @@ export function Decide({
       >
         {notice}
       </p>
-      {!onPlates && promo && <div className="mt-1.5">{promo}</div>}
+      {!onPlates && promo && <div className="mt-3">{promo}</div>}
 
       {/* On the plates screen this keeps the bottom bar at the bottom while a short answer loads (Victor, 11 December 2026). */}
       {onPlates && <div aria-hidden className="mt-auto" />}
