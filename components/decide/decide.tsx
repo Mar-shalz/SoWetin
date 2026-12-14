@@ -520,9 +520,9 @@ export function Decide({
 
       {!onPlates && (
         <>
-          <section className="sw-intro mt-2 flex flex-col rounded-xl border-2 border-ink bg-surface px-3.5 pb-2.5 pt-2.5 shadow-button">
+          <section className="sw-intro mt-2 flex flex-col rounded-xl border-2 border-ink bg-surface px-3.5 pb-3 pt-3 shadow-button">
             {greeting}
-            <hr className="my-1.5 border-t-2 border-ink-3" />
+            <hr className="my-2.5 border-t-2 border-ink-3" />
             {/* The amount and people pills sit in one no-wrap group, so they always share a line. */}
             <p className="flex flex-wrap items-center gap-x-1 gap-y-1.5 type-title-m">
               {nodes[0]}
