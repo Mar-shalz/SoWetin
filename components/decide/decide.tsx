@@ -533,7 +533,7 @@ export function Decide({
 
           {/* What's at home, full width. The craving moved to a button beside Show me 3 (Victor, 10 December 2026). */}
           {cooking && (
-            <div className="mt-3">
+            <div className="mt-2.5">
               <Tile
                 icon={<HouseIcon size={24} />}
                 title={t('house.title')}
@@ -659,7 +659,7 @@ export function Decide({
       >
         {notice}
       </p>
-      {!onPlates && promo && <div className="mt-3">{promo}</div>}
+      {!onPlates && promo && <div className="mt-2.5">{promo}</div>}
 
       {/* On the plates screen this keeps the bottom bar at the bottom while a short answer loads (Victor, 11 December 2026). */}
       {onPlates && <div aria-hidden className="mt-auto" />}
